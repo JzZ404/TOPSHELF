@@ -14,7 +14,6 @@ html,body{background:#120e0b !important;overflow:hidden;}
 .room button.nav[data-kf]{outline:none;}
 .nav[data-kf] .navcard{border-color:#74b51c;border-width:0.418cqw;}
 .btnmode .hatch{display:none !important;}
-.modeseg{display:none !important;}
 .btnmode .screen.choose{background-image:url(assets/choose-bg-nobtn.png) !important;}
 .room button.obj[data-kf]{border-radius:2.151cqw;outline-offset:0.119cqw;}
 </style>
@@ -1062,7 +1061,7 @@ const SEED_ITEMS = () => [
 ];
 
 class Component extends DCLogic {
-  static INIT = { toast: null, wifi: true, net: 'Cozy Nest', f: false, fx: {}, stars: 0, panel: null, anim: true, notes: true, night: false, screen: 'title', sel: null, pet: 'j', spawn: null, hatching: false, muted: false, view: 'room', items: null, vstate: 'idle', transcript: '', editing: false, scriptIdx: 0, draft: {}, newId: null, voice: true, src: null, who: null, saved: 0, tossed: 0, ff: 'all', addMode: 'voice', scan: 'idle', scanIdx: 0, scanMiss: false, log: [], selId: null, cam: 'off' };
+  static INIT = { toast: null, wifi: true, net: 'Cozy Nest', f: false, fx: {}, stars: 0, panel: null, anim: true, notes: true, night: false, screen: 'title', sel: null, pet: 'j', spawn: null, hatching: false, muted: false, view: 'room', items: null, vstate: 'idle', transcript: '', editing: false, scriptIdx: 0, draft: {}, newId: null, voice: true, src: null, who: null, saved: 0, tossed: 0, ff: 'all', addMode: 'scan', scan: 'idle', scanIdx: 0, scanMiss: false, log: [], selId: null, cam: 'off' };
   state = { now: new Date(), ...Component.INIT, items: SEED_ITEMS() };
   componentDidMount() { this.t = setInterval(() => this.setState({ now: new Date() }), 1000); this.fxT = {}; window.__simKey = k => this.simKey(k); this.onFin = e => { if (e.target && e.target.tagName === 'BUTTON') this.lastNav = e.target; }; document.addEventListener('focusin', this.onFin); window.__simMode = on => { document.documentElement.classList.toggle('btnmode', on); this.forceUpdate(); }; this.onKey = e => this.handleKey(e); this.onKeyUp = e => { if (e.code === 'Space' && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) e.preventDefault(); }; this.onPtr = e => { const b = e.target && e.target.closest && e.target.closest('.room button'); if (b) { this.kbd = false; b.focus({ preventScroll: true }); } }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('pointerdown', this.onPtr, true); window.addEventListener('keydown', this.onKey); }
   componentWillUnmount() { window.removeEventListener('keyup', this.onKeyUp, true); window.removeEventListener('pointerdown', this.onPtr, true); this.stopCam(); clearTimeout(this.scT); clearTimeout(this.scT2); this.stopRec(true); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); clearTimeout(this.hT); clearTimeout(this.sT); window.removeEventListener('keydown', this.onKey); clearInterval(this.t); clearTimeout(this.tt); Object.values(this.fxT || {}).forEach(clearTimeout); }
