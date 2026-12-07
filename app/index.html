@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#fdf3e4">
+<title>Cozy Room</title>
+<script src="./react.production.min.js"></script><script src="./react-dom.production.min.js"></script><script src="./support.js"></script>
+<style>
+html,body{background:#120e0b !important;overflow:hidden;}
+.room button[data-kf]{outline:0.418cqw solid #74b51c;outline-offset:0.299cqw;}
+.room button.nav[data-kf]{outline:none;}
+.nav[data-kf] .navcard{border-color:#74b51c;border-width:0.418cqw;}
+.btnmode .hatch{display:none !important;}
+.modeseg{display:none !important;}
+.btnmode .screen.choose{background-image:url(assets/choose-bg-nobtn.png) !important;}
+.room button.obj[data-kf]{border-radius:2.151cqw;outline-offset:0.119cqw;}
+</style>
+<script>
+(function(){
+  document.documentElement.classList.add('btnmode');
+  var cur=null;
+  document.addEventListener('focusin',function(e){ if(cur&&cur.removeAttribute) cur.removeAttribute('data-kf'); cur=e.target; if(cur&&cur.setAttribute) cur.setAttribute('data-kf',''); });
+  window.addEventListener('keydown',function(e){ try{ parent.postMessage({topshelfKey:e.key},'*'); }catch(err){} },true);
+})();
+</script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&amp;display=swap" rel="stylesheet"><style>
+html,body{margin:0;background:#fdf3e4;}
+a{color:#6a9a2c}a:hover{color:#4c7a16}
+:where(.room) button{all:unset;box-sizing:border-box;position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.room button:focus{outline:0.418cqw solid #74b51c;outline-offset:0.299cqw;}
+.room button:focus:not(:focus-visible):not(.kfocus){}
+.room button.obj:focus{border-radius:2.151cqw;outline-offset:0.119cqw;}
+.room button.nav{border-radius:1.673cqw;}
+.room button.ftile:focus,.room button.card:focus{outline-offset:0.239cqw;}
+.obj svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.z,.rays,.star-body,.f-note{transform-box:fill-box;}
+.lift{position:absolute;inset:0;transition:transform .2s ease, filter .2s ease;}
+.obj:hover .lift{transform:translateY(-0.35cqw);filter:drop-shadow(0 0.45cqw 0.5cqw rgba(140,90,40,.22));}
+.obj:active .lift{transform:translateY(0) scale(.98);}
+.pimg{position:absolute;display:block;pointer-events:none;user-select:none;}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(205,140,80,.45),rgba(205,140,80,0));}
+.obj .spark{animation:pulse 1.6s ease-in-out infinite;transform-origin:100% 60%;}
+.bird .spark{transform-origin:0% 100%;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.75}}
+/* J */
+.j .body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;}
+.j .z{transform-origin:0% 100%;opacity:0;animation:zrise 3s ease-in-out infinite;}
+.j .z2{animation-delay:.6s} .j .z3{animation-delay:1.2s}
+.j.stir .z{animation-duration:1.2s;}
+.j.stir .body{animation:stir .7s ease-in-out;}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes zrise{0%{opacity:0;transform:translate(-1.4cqw,1.2cqw) scale(.4) rotate(-12deg)}18%{opacity:1}45%{transform:translate(-0.3cqw,0.2cqw) scale(1) rotate(6deg)}65%{opacity:1;transform:translate(0,0) scale(1.05) rotate(-4deg)}100%{opacity:0;transform:translate(0.6cqw,-1.4cqw) scale(1.15) rotate(8deg)}}
+@keyframes stir{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}55%{transform:rotate(2.5deg)}80%{transform:rotate(-1deg)}}
+/* M */
+.m.play .body{transform-origin:50% 100%;animation:bounce .8s cubic-bezier(.3,.6,.4,1);}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(0) scale(1.04,.95)}45%{transform:translateY(-1.6cqw) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}85%{transform:translateY(-0.4cqw)}}
+/* bird */
+.bird.hop .body{transform-origin:50% 100%;animation:hop .7s ease-out;}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-1.4cqw)}60%{transform:translateY(0)}75%{transform:translateY(-0.4cqw)}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+/* star */
+.obj.star{transform:translate(30.645cqw,5.137cqw) scale(.8);transform-origin:50% 92%;}
+.star .rays{animation:twinkle 2s ease-in-out infinite;transform-origin:50% 100%;}
+.star.spin .star-body{transform-origin:50% 55%;animation:spin .8s cubic-bezier(.3,.7,.3,1.2);}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.92)}}
+@keyframes spin{0%{transform:rotate(0) scale(1)}60%{transform:rotate(380deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
+/* fridge */
+.fridge.shake .lift{transform-origin:50% 100%;animation:shake .5s ease-in-out;}
+.fridge.shake .f-note{transform-origin:60% 5%;animation:wag .25s ease-in-out 2;}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+/* sidebar */
+.nav .navcard{position:absolute;inset:0;border-radius:1.673cqw;border:0.358cqw solid transparent;transition:background .2s,border-color .2s,box-shadow .2s;}
+.nav:hover .navcard{background:rgba(214,234,140,.35);}
+.nav.on .navcard{background:linear-gradient(180deg,#eef7b4 0%,#dcec7c 55%,#d4e86e 100%);border-color:#7ea51e;box-shadow:inset 0 -0.358cqw 0 rgba(126,165,30,.18),0 0.299cqw 0 rgba(230,200,150,.55);}
+.navico{position:absolute;pointer-events:none;user-select:none;transition:transform .2s cubic-bezier(.3,.7,.3,1.4);}
+.nav:hover .navico{transform:translateY(-0.239cqw) scale(1.04);}
+.nav:active .navico{transform:scale(.96);}
+/* panels */
+.scrim{inset:0 !important;z-index:20;cursor:default !important;}
+.panel{position:absolute;z-index:21;box-sizing:border-box;background:#fffaf0;border:0.299cqw solid #d6904c;border-radius:1.792cqw;box-shadow:0 0.358cqw 0 rgba(222,170,118,.55),0 1.075cqw 2.151cqw rgba(120,70,30,.18);padding:1.195cqw 1.314cqw 1.314cqw;animation:panelin .22s cubic-bezier(.3,.7,.3,1.2);transform-origin:80% 0;}
+@keyframes panelin{from{opacity:0;transform:translateY(-0.478cqw) scale(.96)}to{opacity:1;transform:none}}
+.tail{position:absolute;top:-0.896cqw;width:1.434cqw;height:1.434cqw;background:#fffaf0;border-left:0.299cqw solid #d6904c;border-top:0.299cqw solid #d6904c;transform:rotate(45deg);border-radius:0.299cqw 0 0 0;}
+.phead{display:flex;align-items:center;gap:0.836cqw;margin-bottom:0.717cqw;}
+.ptitle{flex:1;font-weight:900;font-size:1.792cqw;color:#3d2814;}
+.panel button{position:relative;display:inline-flex;align-items:center;}
+.pclose{width:2.389cqw;height:2.389cqw;justify-content:center;border-radius:50%;font-weight:900;font-size:1.792cqw;line-height:1;color:#7a5230;background:#fbeed6;}
+.pclose:hover{background:#f6dfb8;}
+.plabel{font-weight:800;font-size:0.956cqw;color:#8a6040;text-transform:uppercase;letter-spacing:.08em;margin:0.239cqw 0 0.478cqw 0.239cqw;}
+.plist{display:flex;flex-direction:column;gap:0.478cqw;}
+.prow{display:flex !important;align-items:center;gap:0.717cqw;width:100%;box-sizing:border-box;padding:0.717cqw 0.956cqw;border-radius:1.075cqw;background:#fdf3e2;font-weight:800;font-size:1.254cqw;color:#3d2814;}
+button.prow:hover{background:#f8e7c8;}
+.prow.cur{background:linear-gradient(180deg,#eaf7b8,#d8ee98);box-shadow:inset 0 0 0 0.179cqw #86b52a;}
+.prow.static{justify-content:space-between;}
+.sig{width:1.553cqw;height:1.314cqw;flex:none;}
+.pname{flex:1;text-align:left;display:flex;flex-direction:column;}
+.psub{font-weight:700;font-size:0.896cqw;color:#8a6a4c;margin-top:0.119cqw;}
+.pstat{font-weight:800;font-size:0.956cqw;color:#4c7a16;}
+.plock{width:0.956cqw;height:1.075cqw;display:inline-block;flex:none;}
+.plock svg{width:100%;height:100%;display:block;}
+.plock.open{visibility:hidden;}
+.pempty{padding:1.075cqw 0.478cqw 0.358cqw;font-weight:800;font-size:1.135cqw;color:#8a6a4c;}
+.sw{width:3.823cqw;height:2.151cqw;flex:none;border-radius:1.075cqw;background:#e6d3b8;box-shadow:inset 0 0.119cqw 0.179cqw rgba(90,50,20,.15);transition:background .2s;}
+.sw .knob{position:absolute;top:0.239cqw;left:0.239cqw;width:1.673cqw;height:1.673cqw;border-radius:50%;background:#fff;box-shadow:0 0.119cqw 0.179cqw rgba(90,50,20,.3);transition:transform .2s cubic-bezier(.3,.7,.3,1.3);}
+.sw.on{background:#86b52a;}
+.sw.on .knob{transform:translateX(1.673cqw);}
+.seg{display:inline-flex;background:#e9d6ba;border-radius:0.956cqw;padding:0.179cqw;gap:0.179cqw;}
+.seg button{padding:0.358cqw 0.836cqw;border-radius:0.777cqw;font-weight:900;font-size:1.135cqw;color:#7a5230;}
+.seg button.on{background:#fff;color:#3d2814;box-shadow:0 0.119cqw 0.179cqw rgba(90,50,20,.2);}
+.night{position:absolute;inset:0;pointer-events:none;background:rgba(40,45,110,.38);mix-blend-mode:multiply;z-index:15;transition:opacity .4s;}
+.room.still *{animation:none !important;}
+/* screens */
+.screen{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.bigbtn{display:flex !important;align-items:center;justify-content:center;gap:1.314cqw;border-radius:999px;font-weight:900;color:#4a260c;letter-spacing:-0.01em;transition:transform .18s cubic-bezier(.3,.7,.3,1.4),box-shadow .18s;}
+.bigbtn.start{font-size:3.106cqw;background:linear-gradient(180deg,#f0f78e 0%,#dfe94a 45%,#cfdf2c 100%);border:0.478cqw solid #3b210d;box-shadow:inset 0 -0.657cqw 0 #a8c214,inset 0 0.418cqw 0 rgba(255,255,255,.55),0 0.538cqw 0 rgba(222,170,118,.5);}
+.bigbtn.resume{font-size:2.748cqw;background:linear-gradient(180deg,#fffaf1,#fdebd2);border:0.418cqw solid #5a2f10;box-shadow:inset 0 -0.418cqw 0 #f2d7b2,0 0.538cqw 0 rgba(222,170,118,.45);}
+.bigbtn:hover{transform:scale(1.06);}
+.bigbtn:active{transform:scale(.97);}
+.round{border-radius:50% !important;}
+.round:hover{background:rgba(212,140,72,.12);}
+.mute{position:absolute;inset:0;width:100%;height:100%;display:none;}
+.muted .mute{display:block;}
+.card{border-radius:4.54cqw;transition:transform .2s;}
+.card .ring{position:absolute;inset:-0.06cqw;border-radius:4.6cqw;border:0.717cqw solid transparent;transition:border-color .2s, box-shadow .2s;pointer-events:none;}
+.card.on .ring{border-color:var(--c);box-shadow:0 0.597cqw 1.673cqw var(--g);}
+.room .card:focus{outline-offset:0.358cqw;}
+.card:focus-visible .ring{border-color:var(--c);}
+.card .veil{position:absolute;inset:0.119cqw;border-radius:4.421cqw;background:rgba(253,244,230,.55);opacity:0;transition:opacity .25s;pointer-events:none;}
+.card.dim .veil{opacity:1;}
+.eggwrap{position:absolute;}
+.pill{position:absolute;box-sizing:border-box;border-radius:999px;pointer-events:none;border:0.239cqw solid;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2.151cqw;color:#3d2814;letter-spacing:-0.01em;box-shadow:inset 0 -0.299cqw 0 rgba(0,0,0,.06),inset 0 0.239cqw 0 rgba(255,255,255,.55),0 0.239cqw 0.478cqw rgba(150,110,60,.15);}
+.egg{width:100%;height:100%;display:block;transform-origin:50% 92%;transition:transform .2s;pointer-events:none;user-select:none;}
+.card:hover .egg{transform:translateY(-0.358cqw) rotate(-2deg);}
+.card.on .egg{animation:egghop .9s cubic-bezier(.3,.6,.4,1),eggwobble 1.6s ease-in-out .9s infinite;}
+@keyframes egghop{0%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-2.031cqw) scale(.95,1.06) rotate(-6deg)}62%{transform:translateY(0) scale(1.06,.94) rotate(4deg)}78%{transform:translateY(-0.478cqw) rotate(-3deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes eggwobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(0)}}
+.burst{position:absolute;pointer-events:none;opacity:0;}
+.burst svg{width:100%;height:100%;overflow:visible;}
+.card.on .burst{animation:burst .8s ease-out .25s both;}
+@keyframes burst{0%{opacity:0;transform:scale(.4) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.35) rotate(20deg)}}
+.check{position:absolute;right:1.075cqw;top:1.075cqw;width:2.628cqw;height:2.628cqw;border-radius:50%;background:var(--c);box-shadow:0 0 0 0.239cqw #fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,.7,.3,1.5);}
+.check svg{width:100%;height:100%;display:block;}
+.card.on .check{transform:scale(1);}
+.choose.hatching .card.on .egg{animation:shake .12s linear infinite;}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) translateX(-0.179cqw)}75%{transform:rotate(9deg) translateX(0.179cqw)}}
+.flash{position:absolute;inset:0;background:#fffdf5;opacity:0;pointer-events:none;}
+.choose.hatching .flash{animation:flash .9s ease-in forwards;}
+@keyframes flash{0%,55%{opacity:0}100%{opacity:1}}
+.hatch{border-radius:999px;}
+.hatch .slice{position:absolute;inset:0;border-radius:999px;opacity:0;transition:transform .18s cubic-bezier(.3,.7,.3,1.4),opacity .18s;}
+.hatch:hover .slice{opacity:1;transform:scale(1.05);}
+.hatch.off{cursor:not-allowed !important;}
+.hatch.off::after{content:"";position:absolute;inset:-0.239cqw;border-radius:999px;background:rgba(253,243,228,.55);}
+/* spawn */
+.obj.spawn{animation:drop 1s cubic-bezier(.35,.1,.3,1) both;}
+@keyframes drop{0%{transform:translateY(-55cqw) scale(.6);opacity:0}10%{opacity:1}60%{transform:translateY(0) scale(1.06,.9)}74%{transform:translateY(-2.2cqw) scale(.97,1.04)}88%{transform:translateY(0) scale(1.02,.98)}100%{transform:translateY(0) scale(1)}}
+.poof{position:absolute;pointer-events:none;opacity:0;}
+.poof svg{width:100%;height:100%;overflow:visible;}
+.obj.spawn .poof{animation:burst 1s ease-out .6s both;}
+.glow{position:absolute;pointer-events:none;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,246,200,.95),rgba(255,236,150,.5) 55%,rgba(255,236,150,0));}
+.obj.spawn .glow{animation:glow 1.3s ease-out .5s both;}
+@keyframes glow{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.reset{width:100%;justify-content:center;gap:0.597cqw;padding:0.836cqw;border-radius:1.075cqw;font-weight:900;font-size:1.254cqw;color:#fff;background:linear-gradient(180deg,#f0905e,#e46f3d);box-shadow:inset 0 -0.239cqw 0 rgba(150,60,20,.25),0 0.239cqw 0 rgba(222,170,118,.55);margin-top:0.358cqw;}
+.reset:hover{filter:brightness(1.05);transform:translateY(-0.119cqw);}
+/* add view */
+.addview{position:absolute;z-index:10;box-sizing:border-box;display:flex;gap:1.553cqw;padding:1.553cqw;background:#fffaf0;border:0.299cqw solid #e2ae78;border-radius:2.27cqw;box-shadow:0 0.478cqw 0 rgba(222,170,118,.5),0 1.434cqw 2.987cqw rgba(120,70,30,.18);animation:panelin .3s cubic-bezier(.3,.7,.3,1.15);font-weight:800;color:#3d2814;}
+.acol{display:flex;flex-direction:column;min-height:0;}
+.acol.left{flex:0 0 35.842cqw;}
+.acol.right{flex:1;background:linear-gradient(180deg,#fdf1dc,#fbe9cc);border-radius:1.792cqw;padding:1.195cqw 1.553cqw 1.314cqw;box-sizing:border-box;gap:0.717cqw;}
+.ahead{display:flex;align-items:flex-end;justify-content:space-between;padding:0.358cqw 0.478cqw 0.956cqw;}
+.atitle{font-weight:900;font-size:2.389cqw;line-height:1.05;}
+.asub{font-weight:800;font-size:1.135cqw;color:#8a6a4c;margin-top:0.239cqw;}
+.countpill{min-width:3.106cqw;height:3.106cqw;border-radius:999px;background:#d9ec85;border:0.239cqw solid #86b52a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.434cqw;box-sizing:border-box;padding:0 0.717cqw;}
+.alist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0.717cqw;padding:0.717cqw 0.717cqw 0.717cqw 0.597cqw;scrollbar-width:thin;scrollbar-color:#e2c39a transparent;}
+.arow{display:flex;align-items:center;gap:0.956cqw;background:#fff;border-radius:1.434cqw;padding:0.717cqw 0.836cqw 0.717cqw 0.717cqw;box-shadow:0 0.239cqw 0 rgba(226,190,140,.45);border:0.179cqw solid #f3e2c8;flex:none;}
+.arow.new{animation:rowin .6s cubic-bezier(.3,.7,.3,1.2);border-color:#a8cc3a;background:#fbfee9;}
+@keyframes rowin{0%{opacity:0;transform:translateX(3.584cqw) scale(.9)}60%{opacity:1;transform:translateX(-0.358cqw) scale(1.02)}100%{transform:none}}
+.thumb,.dthumb{flex:none;display:flex;align-items:center;justify-content:center;background:#fdf3e2;border-radius:1.195cqw;}
+.thumb{width:4.54cqw;height:4.54cqw;}
+.thumb img{width:3.704cqw;height:3.704cqw;object-fit:contain;}
+.ainfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:0.179cqw;}
+.aname{font-weight:900;font-size:1.434cqw;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nrow{display:flex;align-items:center;gap:0.478cqw;min-width:0;}
+.nrow .aname{min-width:0;flex:0 1 auto;}
+.nrow .who{flex:none;margin-left:0;font-size:0.896cqw;padding:0.179cqw 0.597cqw;}
+.ameta{font-weight:800;font-size:1.016cqw;color:#8a6a4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.exp{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0.956cqw;padding:0.358cqw 0.717cqw;min-width:5.496cqw;box-sizing:border-box;}
+.expd{font-weight:900;font-size:1.075cqw;}
+.expl{font-weight:800;font-size:0.896cqw;}
+.exp.green{background:#e8f5c4;color:#3f6a0c;}
+.exp.amber{background:#fdebc4;color:#8a5400;}
+.exp.red{background:#fdd7cc;color:#a3321c;}
+.room button.rowx:focus{outline-offset:0.119cqw;background:#fbe6da;color:#c0432a;}
+.room button.nav:focus{outline:none;}
+.nav:focus .navcard{border-color:#74b51c;border-width:0.418cqw;}
+.nav:focus:not(.on) .navcard{background:rgba(214,234,140,.35);}
+.rowx{position:relative !important;flex:none;width:2.151cqw;height:2.151cqw;border-radius:50%;display:flex !important;align-items:center;justify-content:center;font-weight:900;font-size:1.553cqw;color:#a88560;}
+.rowx:hover{background:#fbe6da;color:#c0432a;}
+.aempty{padding:2.389cqw 1.434cqw;text-align:center;font-size:1.195cqw;color:#8a6a4c;}
+.vhead{display:flex;align-items:center;justify-content:space-between;flex:none;}
+.vtitle{font-weight:900;font-size:1.912cqw;}
+.live{display:inline-flex;align-items:center;gap:0.478cqw;font-weight:900;font-size:1.016cqw;padding:0.358cqw 0.836cqw;border-radius:999px;background:#efe2cc;color:#8a6a4c;}
+.live .dot{width:0.597cqw;height:0.597cqw;border-radius:50%;background:#c4a882;}
+.live.on{background:#fde1d6;color:#b23a22;}
+.live.on .dot{background:#e5482e;animation:blinkdot 1s ease-in-out infinite;}
+.live.rev{background:#e3f2b6;color:#41680c;}
+.live.rev .dot{background:#7ea51e;}
+@keyframes blinkdot{50%{opacity:.25}}
+.qmark{font-weight:900;font-size:2.867cqw;color:#d8c3a2;}
+.orb{position:relative !important;width:6.452cqw;height:6.452cqw;border-radius:50%;}
+.orbcore{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#f6fbc4,#d9ec6e 55%,#a9cc2c);border:0.299cqw solid #3d2814;box-shadow:inset 0 -0.478cqw 0 rgba(110,150,20,.35),0 0.358cqw 0 rgba(222,170,118,.55);transition:transform .2s cubic-bezier(.3,.7,.3,1.4);}
+.orbcore svg{width:2.987cqw;height:2.987cqw;}
+.orb:hover .orbcore{transform:scale(1.05);}
+.orb.on .orbcore{background:radial-gradient(circle at 35% 30%,#ffe2d2,#ff9f7c 55%,#f0663f);animation:orbpulse 1.1s ease-in-out infinite;}
+@keyframes orbpulse{50%{transform:scale(1.06)}}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:0.239cqw solid #f08a62;opacity:0;pointer-events:none;}
+.orb.on .ring{animation:ripple 1.8s ease-out infinite;}
+.orb.on .r2{animation-delay:.6s}.orb.on .r3{animation-delay:1.2s}
+@keyframes ripple{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+.bars{display:flex;gap:0.358cqw;align-items:center;height:1.314cqw;margin-top:0.597cqw;}
+.bars i{display:block;width:0.418cqw;height:0.478cqw;border-radius:0.239cqw;background:#d8c3a2;transition:height .2s;}
+.bars.on i{background:#f08a62;animation:bar .9s ease-in-out infinite;}
+.bars.on i:nth-child(2){animation-delay:.1s}.bars.on i:nth-child(3){animation-delay:.25s}.bars.on i:nth-child(4){animation-delay:.05s}.bars.on i:nth-child(5){animation-delay:.3s}.bars.on i:nth-child(6){animation-delay:.15s}.bars.on i:nth-child(7){animation-delay:.2s}
+@keyframes bar{0%,100%{height:0.358cqw}50%{height:1.314cqw}}
+.vhint{font-weight:800;font-size:1.075cqw;color:#8a6a4c;text-align:center;}
+.tbox{background:#fff;border-radius:1.314cqw;border:0.179cqw solid #f0dcbd;padding:0.717cqw 1.075cqw 0.956cqw;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:0.358cqw;flex:1;min-width:0;}
+.tbox.on{border-color:#f3a283;}
+.tlabel{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.896cqw;text-transform:uppercase;letter-spacing:.08em;color:#a5835f;}
+.tedit{position:relative !important;white-space:nowrap;font-weight:900;font-size:0.956cqw;text-transform:none;letter-spacing:0;color:#6c8f12;padding:0.239cqw 0.717cqw;border-radius:999px;background:#eef6cf;}
+.tedit:hover{background:#e2f0b0;}
+.ttext{font-weight:800;font-size:1.254cqw;overflow-y:auto;line-height:1.45;white-space:pre-wrap;color:#3d2814;}
+.tph{color:#c2a988;font-style:italic;}
+.hl{border-radius:0.478cqw;padding:0 0.239cqw;}
+.hl-item{background:#e3f2b6;color:#3f6a0c;}
+.hl-brand{background:#dceefb;color:#1f5f8f;}
+.hl-date{background:#fde3c8;color:#94500a;}
+.hl-qty{background:#efe0fb;color:#6a3a94;}
+.caret{display:inline-block;width:0.179cqw;height:1.553cqw;background:#f08a62;margin-left:0.179cqw;vertical-align:middle;animation:blinkdot .8s steps(1) infinite;}
+.tinput{font:inherit;font-weight:800;font-size:1.314cqw;line-height:1.4;color:#3d2814;border:0.119cqw solid #e8cfa8;border-radius:0.836cqw;padding:0.478cqw 0.717cqw;resize:none;flex:1;min-height:0;background:#fffdf7;outline:none;}
+.tinput:focus{border-color:#a8cc3a;}
+.dcard{display:flex;gap:1.075cqw;align-items:stretch;background:#fff;border-radius:1.434cqw;border:0.179cqw solid #f0dcbd;padding:0.717cqw;box-sizing:border-box;flex:none;transition:border-color .25s,box-shadow .25s,opacity .25s;}
+.dcard.empty{opacity:.6;}
+.dcard.ready{border-color:#a8cc3a;box-shadow:0 0 0 0.299cqw rgba(170,210,40,.25);}
+.dthumb{width:6.213cqw;align-self:stretch;}
+.dthumb img{width:5.137cqw;height:5.137cqw;object-fit:contain;}
+.dcard.ready .dthumb img{animation:popin .5s cubic-bezier(.3,.7,.3,1.5);}
+@keyframes popin{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+.dfields{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0.597cqw 0.717cqw;align-items:end;}
+.fld{display:flex;flex-direction:column;gap:0.239cqw;grid-column:span 3;}
+.fld.wide{grid-column:span 6;}
+.fld.qty{grid-column:span 1;}
+.fld:nth-child(2){grid-column:span 5;}
+.fld:nth-child(4){grid-column:span 2;}
+.fld.date{grid-column:span 2;}
+.fld span{font-weight:900;font-size:0.836cqw;text-transform:uppercase;letter-spacing:.06em;color:#a5835f;}
+.fld input{font:inherit;font-weight:800;font-size:1.195cqw;color:#3d2814;background:#fdf6ea;border:0.119cqw solid #efdcc0;border-radius:0.717cqw;padding:0.299cqw 0.597cqw;outline:none;min-width:0;box-sizing:border-box;width:100%;}
+.fld.wide input{font-weight:900;font-size:1.434cqw;}
+.fld input:focus{border-color:#a8cc3a;background:#fff;}
+.exp.big{grid-column:span 2;align-self:end;height:2.628cqw;flex-direction:row;}
+.exp.big .expl{font-weight:900;font-size:1.135cqw;}
+.vbtns{display:flex;gap:0.836cqw;margin-top:auto;flex:none;}
+.vbtn{position:relative !important;display:flex !important;align-items:center;justify-content:center;gap:0.597cqw;height:3.465cqw;border-radius:999px;font-weight:900;font-size:1.314cqw;transition:transform .15s cubic-bezier(.3,.7,.3,1.4);}
+.vbtn.ghost{flex:0 0 8.961cqw;background:#fff;border:0.239cqw solid #d8b88e;color:#7a5230;}
+.vbtn.go{flex:1;background:linear-gradient(180deg,#f0f78e,#d4e63a);border:0.299cqw solid #3b210d;box-shadow:inset 0 -0.358cqw 0 #a8c214,0 0.299cqw 0 rgba(222,170,118,.5);color:#3d2814;}
+.vbtn:hover{transform:scale(1.03);}
+.vbtn.go.off{opacity:.45;cursor:not-allowed !important;transform:none;}
+.toast{z-index:40;}
+.vrow{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.358cqw;}
+.tfloat{width:100%;box-sizing:border-box;padding:0 0.717cqw;text-align:center;font-weight:800;font-size:1.553cqw;line-height:1.4;color:#3d2814;min-height:4.421cqw;display:block;white-space:pre-wrap;}
+.tfloat .tph{font-size:1.314cqw;}
+.orbzone{position:relative;flex:none;align-self:stretch;height:10.992cqw;}
+.whorow{position:absolute;inset:0;}
+.whorow .warrow{position:absolute !important;top:5.078cqw;}
+.whorow .warrow:first-child{left:0;}
+.whorow .warrow:last-child{right:0;}
+.warrow{display:flex !important;align-items:center;justify-content:center;width:2.748cqw;height:2.748cqw;border-radius:50%;background:#fff;border:0.239cqw solid #e2c39a;box-shadow:0 0.239cqw 0 rgba(222,170,118,.45);transition:transform .15s cubic-bezier(.3,.7,.3,1.4),border-color .15s;}
+.warrow svg{width:1.553cqw;height:1.553cqw;}
+.warrow:hover{transform:scale(1.1);border-color:#c98a4b;}
+.warrow:active{transform:scale(.94);}
+.stage{position:absolute !important;left:50%;margin-left:-8.961cqw;top:0.239cqw;}
+.micwrap{position:absolute;inset:0;pointer-events:none;transition:transform .2s;}
+.micpet{position:absolute;display:block;user-select:none;animation:petswap .45s cubic-bezier(.3,.7,.3,1.5);}
+@keyframes petswap{0%{opacity:0;transform:scale(.6) translateY(0.597cqw)}100%{opacity:1;transform:none}}
+.stage:hover .micwrap{transform:scale(1.04);}
+.micwrap.on{animation:orbpulse 1.1s ease-in-out infinite;}
+.orbhit{position:absolute !important;border-radius:50% !important;z-index:2;}
+.stage .ring{position:absolute;border-radius:50%;border:0.239cqw solid var(--rc,#f08a62);opacity:0;pointer-events:none;}
+.stage:has(.orbhit.on) .ring{animation:ripple 1.8s ease-out infinite;}
+.stage:has(.orbhit.on) .r2{animation-delay:.6s}.stage:has(.orbhit.on) .r3{animation-delay:1.2s}
+.whoname{display:inline-flex;align-items:center;gap:0.478cqw;font-weight:900;font-size:1.135cqw;color:#3d2814;padding:0.239cqw 0.836cqw;border-radius:999px;background:#fff;border:0.179cqw solid var(--wc);}
+.wdot{width:0.717cqw;height:0.717cqw;border-radius:50%;background:var(--wc);}
+.who{display:inline-flex;align-items:center;gap:0.299cqw;font-weight:900;font-size:0.836cqw;padding:0.119cqw 0.538cqw;border-radius:999px;color:#3d2814;background:color-mix(in srgb,var(--wc) 28%,#fff);margin-left:0.358cqw;vertical-align:middle;}
+.who .wdot{width:0.538cqw;height:0.538cqw;}
+/* fridge view */
+.navbadge{position:absolute;right:1.553cqw;top:0.836cqw;min-width:2.031cqw;height:2.031cqw;padding:0 0.478cqw;box-sizing:border-box;border-radius:999px;background:#e5482e;color:#fff;font-weight:900;font-size:1.135cqw;display:flex;align-items:center;justify-content:center;border:0.179cqw solid #fff;box-shadow:0 0.179cqw 0 rgba(150,60,20,.3);animation:badgepop 2.4s ease-in-out infinite;pointer-events:none;}
+@keyframes badgepop{0%,86%,100%{transform:scale(1)}91%{transform:scale(1.18)}}
+.countpill.warn{background:#fdd7cc;border-color:#e5694a;}
+.countpill.warn.zero{background:#e3f2b6;border-color:#86b52a;}
+.ncard{position:relative;display:flex;align-items:center;gap:0.956cqw;background:#fff;border-radius:1.434cqw;padding:0.836cqw 0.956cqw;box-shadow:0 0.239cqw 0 rgba(226,190,140,.45);border:0.179cqw solid #f3dca6;flex:none;overflow:hidden;animation:rowin .45s cubic-bezier(.3,.7,.3,1.2) both;}
+.ncard.t-exp{background:#fde4df;border-color:#c93a24;box-shadow:0 0.239cqw 0 rgba(201,58,36,.25);}
+.ncard.t-exp .thumb{background:#fbd3cb;}
+.ncard.t-exp .thumb img{filter:grayscale(.75);opacity:.6;}
+.ncard.t-exp .aname{color:#8f2414;}
+.ncard.t-today{background:#fff2ec;border-color:#f0663f;animation:rowin .45s cubic-bezier(.3,.7,.3,1.2) both, todaypulse 1.8s ease-in-out .5s infinite;}
+@keyframes todaypulse{0%,100%{box-shadow:0 0.239cqw 0 rgba(240,102,63,.25),0 0 0 0 rgba(240,102,63,0)}50%{box-shadow:0 0.239cqw 0 rgba(240,102,63,.25),0 0 0 0.418cqw rgba(240,102,63,.22)}}
+.ncard.t-tmrw{background:#fff7ec;border-color:#f39a3a;}
+.ncard.t-soon{background:#fffbea;border-color:#f2cf5c;}
+.exp.t-exp{background:#c93a24;color:#fff;}
+.exp.t-today{background:#f0663f;color:#fff;}
+.exp.t-tmrw{background:#fbd9b0;color:#8a4a00;}
+.exp.t-soon{background:#fdf0bd;color:#7a5c00;}
+.nline{display:flex;align-items:center;gap:0.478cqw;font-weight:800;font-size:1.016cqw;color:#8a6a4c;}
+.nline .who{margin-left:0;}
+.nacts{display:flex;gap:0.478cqw;margin-top:0.358cqw;flex-wrap:wrap;}
+.nbtn{position:relative !important;font-weight:900;font-size:0.896cqw;padding:0.358cqw 0.836cqw;border-radius:999px;border:0.119cqw solid transparent;transition:transform .12s;}
+.nbtn:hover{transform:translateY(-0.06cqw);}
+.nbtn.used{background:#e3f2b6;color:#3f6a0c;border-color:#a8cc3a;}
+.nbtn.open{background:#e6f1fb;color:#1f5f8f;border-color:#a9cdee;}
+.nbtn.open.on{background:#5aa6ec;color:#fff;border-color:#3d8fd8;}
+.stag{align-self:flex-start;margin-top:0.358cqw;font-weight:900;font-size:0.836cqw;border-radius:999px;padding:0.179cqw 0.657cqw;}
+.stag.op{background:#c98a4b;color:#fff;border:0.119cqw solid #c98a4b;}
+.stag.se{background:transparent;color:#8a6a4c;border:0.119cqw solid #d9c3a3;}
+.stat.sealed .sn{color:#7a5230;}
+.otag{font-weight:900;font-size:0.777cqw;color:#1f5f8f;background:#dceefb;border-radius:999px;padding:0.119cqw 0.538cqw;}
+.stat.open .sn{color:#a8692c;}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.597cqw;padding:0.717cqw 0.478cqw 0 0.239cqw;flex:none;}
+.stat{background:#fdf3e2;border-radius:1.075cqw;padding:0.597cqw 0.717cqw;display:flex;flex-direction:column;align-items:center;}
+.stat .sn{font-weight:900;font-size:1.792cqw;line-height:1.1;}
+.stat .sl{font-weight:800;font-size:0.777cqw;color:#8a6a4c;text-align:center;}
+.stat.good .sn{color:#4c7a16;}
+.stat.bad .sn{color:#c0432a;}
+.chips{display:flex;gap:0.358cqw;}
+.chip2{position:relative !important;font-weight:900;font-size:0.896cqw;padding:0.358cqw 0.717cqw;border-radius:999px;background:#fff;color:#7a5230;border:0.119cqw solid #ead7ba;}
+.chip2.on{background:color-mix(in srgb,var(--wc) 30%,#fff);border-color:var(--wc);color:#3d2814;}
+.fgrid{position:relative;flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min-content;gap:0.717cqw;padding:0.836cqw 0.597cqw 0.717cqw;scrollbar-width:thin;scrollbar-color:#e2c39a transparent;}
+.ftile{position:relative;background:#fff;border-radius:1.195cqw;border:0.179cqw solid #f3e2c8;padding:0.597cqw 0.478cqw 0.597cqw;display:flex;flex-direction:column;align-items:center;gap:0.239cqw;box-shadow:0 0.179cqw 0 rgba(226,190,140,.45);}
+.ftile img{width:3.823cqw;height:3.823cqw;object-fit:contain;}
+.ftile.red{border-color:#f3a283;}
+.ftile.dead img{filter:grayscale(.6);opacity:.7;}
+.fwho{position:absolute;left:0.597cqw;top:0.597cqw;width:0.717cqw;height:0.717cqw;border-radius:50%;}
+.fname{font-weight:900;font-size:0.956cqw;text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.exp.sm{min-width:0;padding:0.179cqw 0.597cqw;border-radius:999px;}
+.exp.sm .expl{font-size:0.777cqw;font-weight:900;}
+/* fridge widgets (display only) */
+.fwidget{position:absolute;box-sizing:border-box;z-index:5;padding:0.836cqw 0.956cqw 0.956cqw;border-radius:1.792cqw;background:rgba(255,248,234,.9);border:0.299cqw solid #d6904c;box-shadow:0 0.358cqw 0 rgba(222,170,118,.5),0 0.836cqw 1.434cqw rgba(120,70,30,.12);display:flex;flex-direction:column;gap:0.717cqw;font-weight:900;color:#3d2814;animation:fadein .4s ease;-webkit-backdrop-filter:blur(0.358cqw);backdrop-filter:blur(0.358cqw);pointer-events:none;}
+.wh{font-size:1.135cqw;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#a5835f;display:flex;align-items:center;gap:0.478cqw;}
+.wcount{min-width:1.673cqw;height:1.673cqw;padding:0 0.418cqw;box-sizing:border-box;border-radius:999px;background:#86b52a;color:#fff;font-size:1.016cqw;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;}
+.wcount.hot{background:#e5482e;}
+.wgrade{color:#fff;font-size:0.956cqw;letter-spacing:.02em;text-transform:none;padding:0.179cqw 0.657cqw;border-radius:999px;}
+.wbody{display:flex;align-items:center;gap:0.956cqw;}
+.wring{position:relative;flex:none;width:6.571cqw;height:6.571cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.whole{width:4.898cqw;height:4.898cqw;border-radius:50%;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;}
+.wpct{font-size:2.628cqw;}
+.wpl{font-size:0.896cqw;font-weight:800;color:#8a6a4c;margin-top:0.119cqw;}
+.wleg{flex:1;display:flex;flex-direction:column;gap:0.358cqw;}
+.wli{display:flex;align-items:center;gap:0.478cqw;font-size:1.195cqw;}
+.wdot2{width:0.836cqw;height:0.836cqw;border-radius:50%;flex:none;}
+.wln{flex:1;font-weight:800;color:#6e5236;white-space:nowrap;}
+.wlc{font-weight:900;font-size:1.254cqw;}
+.wbar{display:flex;height:1.195cqw;border-radius:999px;overflow:hidden;background:#f1e3c8;gap:0.179cqw;flex:none;margin-top:auto;}
+.wseg{display:block;height:100%;min-width:0;}
+.weat{display:flex;flex-direction:column;gap:0.418cqw;flex:1;min-height:0;}
+.wrow{display:flex;align-items:center;gap:0.478cqw;background:#fff;border-radius:1.075cqw;border:0.119cqw solid #f3e2c8;padding:0.179cqw 0.478cqw 0.179cqw 0.299cqw;flex:1;min-height:0;}
+.wrow img{width:2.509cqw;height:2.509cqw;object-fit:contain;flex:none;}
+.wrn{flex:1;min-width:0;display:flex;align-items:center;gap:0.478cqw;}
+.wrname{font-size:1.195cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.wrow .exp.sm{padding:0.239cqw 0.538cqw;flex:none;}
+.wrow .exp.sm .expl{font-size:0.896cqw;}
+.wok{font-size:1.314cqw;color:#4c7a16;margin:auto;}
+/* phone */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;}
+/* pet reminder bubbles */
+.pbub{position:absolute;z-index:6;box-sizing:border-box;width:max-content;white-space:nowrap;translate:-50% 0;display:flex;align-items:center;gap:0.597cqw;background:#fffdf7;border:0.239cqw solid var(--bc);border-radius:1.434cqw;padding:0.538cqw 0.836cqw 0.538cqw 0.597cqw;box-shadow:0 0.299cqw 0 rgba(150,100,50,.16),0 0.597cqw 1.195cqw rgba(120,70,30,.12);pointer-events:none;animation:bubin .45s cubic-bezier(.3,.7,.3,1.4) both, bubfloat 3.2s ease-in-out .5s infinite;transform-origin:50% 100%;}
+@keyframes bubin{from{opacity:0;transform:translateY(0.597cqw) scale(.6)}to{opacity:1;transform:none}}
+@keyframes bubfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.299cqw)}}
+.pbub img{width:2.389cqw;height:2.389cqw;object-fit:contain;flex:none;}
+.pbt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;}
+.pbh{font-weight:900;font-size:0.836cqw;color:var(--bc);text-transform:uppercase;letter-spacing:.05em;}
+.pbm{font-weight:900;font-size:1.135cqw;color:#3d2814;}
+.pbhl{background:#fde3c8;color:#b05a00;border-radius:0.478cqw;padding:0 0.358cqw;}
+.pbn{position:absolute;right:-0.597cqw;top:-0.717cqw;min-width:1.553cqw;height:1.553cqw;padding:0 0.358cqw;box-sizing:border-box;border-radius:999px;background:var(--bc);color:#fff;font-weight:900;font-size:0.777cqw;display:flex;align-items:center;justify-content:center;border:0.179cqw solid #fff;}
+.pbtail{position:absolute;bottom:-0.777cqw;left:50%;margin-left:-0.657cqw;width:1.314cqw;height:1.314cqw;background:#fffdf7;border-right:0.239cqw solid var(--bc);border-bottom:0.239cqw solid var(--bc);transform:rotate(45deg);border-radius:0 0 0.299cqw 0;}
+.room.still .pbub{animation:none;}
+/* scan mode */
+.modeseg{display:inline-flex;background:#efdfc4;border-radius:999px;padding:0.239cqw;gap:0.239cqw;}
+.modeseg button{position:relative !important;display:inline-flex !important;align-items:center;gap:0.418cqw;padding:0.418cqw 1.075cqw;border-radius:999px;font-weight:900;font-size:1.135cqw;color:#7a5230;}
+.modeseg button svg{width:1.314cqw;height:1.314cqw;}
+.modeseg button.on{background:#fff;color:#3d2814;box-shadow:0 0.179cqw 0 rgba(150,100,50,.18);}
+.camwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:0.597cqw;}
+.cam{position:relative;flex:1;min-height:0;border-radius:1.434cqw;overflow:hidden;background:#2f2a26;border:0.239cqw solid #3d2814;}
+.camvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.camfake{position:absolute;inset:0;background:linear-gradient(180deg,#4a4038 0%,#3a322c 60%,#2c2622 100%);}
+.camfake span{position:absolute;left:8%;right:8%;height:0.358cqw;border-radius:0.179cqw;background:rgba(255,255,255,.08);}
+.cf1{top:30%;}.cf2{top:58%;}.cf3{top:86%;}
+.cbr{position:absolute;width:2.031cqw;height:2.031cqw;border:0.299cqw solid #fff;opacity:.9;}
+.cbr.tl{left:22%;top:20%;border-right:0;border-bottom:0;border-radius:0.597cqw 0 0 0;}
+.cbr.tr{right:22%;top:20%;border-left:0;border-bottom:0;border-radius:0 0.597cqw 0 0;}
+.cbr.bl{left:22%;bottom:20%;border-right:0;border-top:0;border-radius:0 0 0 0.597cqw;}
+.cbr.br{right:22%;bottom:20%;border-left:0;border-top:0;border-radius:0 0 0.597cqw 0;}
+.scanline{position:absolute;left:22%;right:22%;top:22%;height:0.239cqw;border-radius:0.119cqw;background:#d9ec85;box-shadow:0 0 0.717cqw 0.119cqw rgba(217,236,133,.8);opacity:0;}
+.cam.scanning .scanline{opacity:1;animation:sweep 1s ease-in-out infinite alternate;}
+@keyframes sweep{from{top:22%}to{top:76%}}
+.cam.done .cbr{border-color:#a8d63a;}
+.flash2{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;}
+.cam.snap .flash2{animation:snap .35s ease-out;}
+@keyframes snap{0%{opacity:.9}100%{opacity:0}}
+.detect{position:absolute;left:50%;top:50%;width:6.571cqw;height:6.571cqw;margin:-3.286cqw 0 0 -3.286cqw;border-radius:1.553cqw;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0.299cqw #a8d63a,0 0.597cqw 1.434cqw rgba(0,0,0,.3);animation:popin .45s cubic-bezier(.3,.7,.3,1.5);}
+.detect img{width:4.898cqw;height:4.898cqw;object-fit:contain;}
+.camtop{position:absolute;left:0.717cqw;right:0.717cqw;top:0.717cqw;display:flex;align-items:center;gap:0.478cqw;}
+.camwho{display:inline-flex;align-items:center;gap:0.358cqw;font-weight:900;font-size:0.896cqw;padding:0.239cqw 0.657cqw;border-radius:999px;background:rgba(255,255,255,.92);color:#3d2814;}
+.camwho .wdot{width:0.597cqw;height:0.597cqw;border-radius:50%;background:var(--wc);}
+.camhint{font-weight:900;font-size:0.956cqw;color:#fff;text-shadow:0 0.06cqw 0.179cqw rgba(0,0,0,.5);}
+.chips3{position:absolute;left:0.717cqw;right:0.717cqw;bottom:0.717cqw;display:flex;gap:0.478cqw;justify-content:center;}
+.cchip{display:inline-flex;align-items:center;gap:0.358cqw;font-weight:900;font-size:0.896cqw;padding:0.299cqw 0.717cqw;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;}
+.cchip svg{width:1.075cqw;height:1.075cqw;}
+.cchip.ok{background:#e3f2b6;color:#3f6a0c;}
+.cchip.miss{background:#fdebc4;color:#8a5400;}
+.cchip.wait{opacity:.85;}
+.camctl{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:2.031cqw;height:5.018cqw;}
+.camctl .warrow{position:relative !important;}
+.shutter{position:relative !important;width:4.659cqw;height:4.659cqw;border-radius:50% !important;background:#fff;border:0.299cqw solid #3d2814;box-shadow:0 0.299cqw 0 rgba(222,170,118,.55);display:flex !important;align-items:center;justify-content:center;transition:transform .15s;}
+.shutter span{width:3.345cqw;height:3.345cqw;border-radius:50%;background:var(--sc,#a8d63a);border:0.179cqw solid #3d2814;}
+.shutter:hover{transform:scale(1.06);}
+.shutter:active{transform:scale(.94);}
+.shutter.busy span{animation:orbpulse .6s ease-in-out infinite;}
+.saydate{position:absolute !important;right:0;top:50%;transform:translateY(-50%);font-weight:900;font-size:0.896cqw;padding:0.478cqw 0.836cqw;border-radius:999px;background:#fdebc4;color:#8a5400;border:0.119cqw solid #f2c06a;}
+/* live fridge */
+.feed{display:flex;align-items:center;gap:0.478cqw;background:#fff;border-radius:0.956cqw;border:0.119cqw solid #f0dcbd;padding:0.478cqw 0.836cqw;flex:none;}
+.livedot{width:0.597cqw;height:0.597cqw;border-radius:50%;background:#86b52a;animation:blinkdot 1.4s ease-in-out infinite;flex:none;}
+.fdl{font-weight:900;font-size:0.836cqw;text-transform:uppercase;letter-spacing:.06em;color:#4c7a16;}
+.ftxt{font-weight:800;font-size:1.016cqw;color:#6e5236;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+button.ftile{position:relative !important;cursor:pointer;transition:transform .15s,border-color .15s;}
+button.ftile:hover{transform:translateY(-0.179cqw);}
+button.ftile.sel{border-color:#c98a4b;box-shadow:0 0 0 0.239cqw rgba(201,138,75,.25);}
+.ftile .otick{position:absolute;right:0.478cqw;top:0.478cqw;}
+.ctxmenu{position:absolute;z-index:6;width:11.947cqw;box-sizing:border-box;display:flex;flex-direction:column;gap:0.358cqw;background:#fffdf7;border:0.179cqw solid #c98a4b;border-radius:1.075cqw;padding:0.478cqw;box-shadow:0 0.478cqw 1.195cqw rgba(120,70,30,.22);animation:popin .22s cubic-bezier(.3,.7,.3,1.3);}
+.cmh{font-weight:900;font-size:0.896cqw;color:#8a6a4c;padding:0.119cqw 0.478cqw 0.119cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ctxmenu .fact{flex:1;display:flex !important;align-items:center;justify-content:center;gap:0.597cqw;width:100%;box-sizing:border-box;padding:0.657cqw 0.836cqw;border-radius:0.717cqw;font-size:1.135cqw;}
+.ctxmenu .fact svg{width:1.314cqw;height:1.314cqw;flex:none;}
+.fact{position:relative !important;flex:none;font-weight:900;font-size:0.956cqw;padding:0.538cqw 0.836cqw;border-radius:999px;border:0.119cqw solid transparent;transition:transform .12s;}
+.fact:hover{transform:translateY(-0.06cqw);}
+.fact.ate{background:#f1f8da;color:#3f6a0c;}
+.fact.open{background:#f5e6d0;color:#7a4c1c;border-color:#d9b98c;}
+.fact.toss{background:#fdf0ec;color:#a3321c;}
+/* top bar */
+.chip{position:absolute;background:linear-gradient(180deg,#fff8e8,#fdf1d4);border-radius:1.792cqw;box-sizing:border-box;}
+.tb{font-weight:800;font-size:1.314cqw;line-height:1;color:#3d2814;position:absolute;white-space:nowrap;}
+.tb.big{font-weight:900;font-size:2.21cqw;letter-spacing:-0.01em;}
+.divider{position:absolute;width:0.239cqw;border-radius:0.119cqw;background:#c47d3c;}
+.iconbtn{border-radius:0.836cqw;z-index:22;}
+.iconbtn:hover{background:rgba(212,140,72,.12);}
+.wslash{display:none}
+.wifi.off .wslash{display:inline}
+.wifi.off .w3,.wifi.off .w2{opacity:.3}
+.settings .gear{transform-box:fill-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,.7,.3,1);}
+.settings:hover .gear{transform:rotate(45deg)}
+.settings.spin .gear{transform:rotate(180deg)}
+.toast{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#fffaf0;border:0.2cqw solid #c98a4b;border-radius:2cqw;padding:0.7cqw 1.6cqw;font-weight:900;font-size:1.2cqw;box-shadow:0 0.3cqw 0 #e8c9a0;color:#3a2a1c;white-space:nowrap;animation:pop .25s ease-out;}
+@keyframes pop{from{transform:translateX(-50%) translateY(0.6cqw);opacity:0}to{transform:translateX(-50%);opacity:1}}
+@media (prefers-reduced-motion: reduce){.room *{animation:none !important;transition:none !important;}}
+</style></helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fdf3e4;">
+  <div class="{{ roomCls }}" style="position:relative;width:min(100vw, calc(100vh * 1674 / 940));aspect-ratio:1674/940;container-type:inline-size;overflow:hidden;font-family:Nunito, sans-serif;color:#3a2a1c;">
+
+    <sc-if value="{{ isTitle }}" hint-placeholder-val="{{ true }}">
+    <div class="screen" style="background-image:url(assets/title-bg.png);">
+      <button type="button" class="bigbtn start" style="left:36.081cqw;top:29.152cqw;width:32.258cqw;height:7.407cqw;" onClick="{{ startGame }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.748cqw;height:2.748cqw;"><path d="M7,4.5 L19,12 L7,19.5 Z" fill="#4a260c" stroke="#4a260c" stroke-width="2.5" stroke-linejoin="round"></path></svg>
+        <span>Start</span>
+      </button>
+      <button type="button" class="bigbtn resume" style="left:36.081cqw;top:38.949cqw;width:32.258cqw;height:7.407cqw;" onClick="{{ resumeGame }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.628cqw;height:2.628cqw;"><g fill="none" stroke="#4a260c" stroke-width="3" stroke-linecap="round"><path d="M19.5,10 A8,8 0 0 0 5.2,7.8"></path><path d="M4.5,14 A8,8 0 0 0 18.8,16.2"></path></g><path d="M3.5,4 V9 H8.5 Z M20.5,20 V15 H15.5 Z" fill="#4a260c" stroke="#4a260c" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+        <span>Resume</span>
+      </button>
+      <button type="button" class="iconbtn round" style="left:84.707cqw;top:1.493cqw;width:5.854cqw;height:5.496cqw;" onClick="{{ openSettings }}" aria-label="Settings" aria-expanded="{{ setOpen }}" title="Settings"></button>
+      <button type="button" class="iconbtn round {{ muteCls }}" style="left:92.294cqw;top:1.493cqw;width:5.854cqw;height:5.496cqw;" onClick="{{ toggleMute }}" aria-label="{{ muteLabel }}" aria-pressed="{{ muted }}" title="Sound">
+        <svg class="mute" viewBox="0 0 98 92" aria-hidden="true"><path d="M30,24 L72,68" stroke="#d9433a" stroke-width="7" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isChoose }}" hint-placeholder-val="{{ false }}">
+    <div class="screen choose {{ chooseCls }}" style="background-image:url(assets/choose-bg.png);">
+      <button type="button" class="card {{ cards.froobie.cls }}" style="left:12.724cqw;top:20.072cqw;width:23.955cqw;height:24.612cqw;--c:#8db51f;--g:rgba(170,210,40,.45);" onClick="{{ cards.froobie.pick }}" aria-pressed="{{ cards.froobie.on }}" aria-label="Froobie egg">
+        <span class="ring"></span>
+        <span class="eggwrap" style="left:5.137cqw;top:2.27cqw;width:14.098cqw;height:13.68cqw;"><img class="egg" src="assets/egg-froobie.png" alt="" draggable="false"></span>
+        <span class="pill" style="left:6.153cqw;top:13.441cqw;width:11.828cqw;height:4.122cqw;background:linear-gradient(180deg,#eef59a,#d6e652);border-color:#a9c43a;">Froobie</span>
+        <span class="veil"></span>
+        <span class="burst" style="left:6.81cqw;top:1.912cqw;width:10.753cqw;height:10.753cqw;"><svg viewBox="-90 -90 180 180" aria-hidden="true"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-78" width="10" height="22" rx="5"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(60)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(120)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(240)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(300)"></rect></g></svg></span>
+        <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,12.5 L10.5,17 L18,8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      </button>
+      <button type="button" class="card {{ cards.rosy.cls }}" style="left:38.411cqw;top:20.311cqw;width:23.596cqw;height:24.373cqw;--c:#ef8a68;--g:rgba(245,140,110,.4);" onClick="{{ cards.rosy.pick }}" aria-pressed="{{ cards.rosy.on }}" aria-label="Rosy egg">
+        <span class="ring"></span>
+        <span class="eggwrap" style="left:4.958cqw;top:1.613cqw;width:13.859cqw;height:14.098cqw;"><img class="egg" src="assets/egg-rosy.png" alt="" draggable="false"></span>
+        <span class="pill" style="left:5.974cqw;top:13.142cqw;width:11.708cqw;height:4.182cqw;background:linear-gradient(180deg,#ffdccf,#fcc4b0);border-color:#f39a84;">Rosy</span>
+        <span class="veil"></span>
+        <span class="burst" style="left:6.511cqw;top:1.493cqw;width:10.753cqw;height:10.753cqw;"><svg viewBox="-90 -90 180 180" aria-hidden="true"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-78" width="10" height="22" rx="5"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(60)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(120)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(240)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(300)"></rect></g></svg></span>
+        <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,12.5 L10.5,17 L18,8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      </button>
+      <button type="button" class="card {{ cards.frizzle.cls }}" style="left:63.62cqw;top:20.191cqw;width:23.596cqw;height:24.492cqw;--c:#5aa6ec;--g:rgba(90,166,236,.4);" onClick="{{ cards.frizzle.pick }}" aria-pressed="{{ cards.frizzle.on }}" aria-label="Frizzle egg">
+        <span class="ring"></span>
+        <span class="eggwrap" style="left:4.6cqw;top:1.374cqw;width:14.695cqw;height:14.456cqw;"><img class="egg" src="assets/egg-frizzle.png" alt="" draggable="false"></span>
+        <span class="pill" style="left:5.914cqw;top:13.262cqw;width:11.828cqw;height:4.182cqw;background:linear-gradient(180deg,#c4ecfa,#9fdcf3);border-color:#5fb6e4;">Frizzle</span>
+        <span class="veil"></span>
+        <span class="burst" style="left:6.571cqw;top:1.434cqw;width:10.753cqw;height:10.753cqw;"><svg viewBox="-90 -90 180 180" aria-hidden="true"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-78" width="10" height="22" rx="5"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(60)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(120)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(240)"></rect><rect x="-5" y="-78" width="10" height="22" rx="5" transform="rotate(300)"></rect></g></svg></span>
+        <span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,12.5 L10.5,17 L18,8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      </button>
+      <button type="button" class="hatch {{ hatchCls }}" style="left:35.723cqw;top:47.491cqw;width:28.435cqw;height:5.496cqw;" onClick="{{ hatch }}" aria-disabled="{{ noSel }}" aria-label="Hatch my pet">
+        <span class="slice" style="background-image:url(assets/choose-bg.png);background-size:351.681% 1021.739%;background-position:49.917% 93.750%;"></span>
+      </button>
+      <div class="flash"></div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+    <div class="screen" style="background-image:url(assets/room-bg.png);">
+    <nav aria-label="Main">
+    <button type="button" class="nav {{ navOn.home }}" style="left:0.777cqw;top:6.213cqw;width:10.872cqw;height:11.35cqw;" onClick="{{ go.home }}" aria-label="Home" aria-current="{{ navCur.home }}" title="Home">
+      <span class="navcard"></span>
+      <img class="navico" src="assets/nav-home.png" alt="" draggable="false" style="left:1.732cqw;top:1.075cqw;width:7.527cqw;height:9.08cqw;">
+    </button>
+    <button type="button" class="nav {{ navOn.add }}" style="left:0.777cqw;top:20.131cqw;width:10.872cqw;height:11.35cqw;" onClick="{{ go.add }}" aria-label="Add" aria-current="{{ navCur.add }}" title="Add">
+      <span class="navcard"></span>
+      <img class="navico" src="assets/nav-add.png" alt="" draggable="false" style="left:1.852cqw;top:0.657cqw;width:7.766cqw;height:9.916cqw;">
+    </button>
+    <button type="button" class="nav {{ navOn.fridge }}" style="left:0.777cqw;top:34.17cqw;width:10.872cqw;height:11.35cqw;" onClick="{{ go.fridge }}" aria-label="Fridge" aria-current="{{ navCur.fridge }}" title="Fridge">
+      <span class="navcard"></span>
+      <img class="navico" src="assets/nav-fridge.png" alt="" draggable="false" style="left:1.613cqw;top:0.836cqw;width:7.885cqw;height:9.916cqw;">
+      <sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ false }}"><span class="navbadge" aria-label="{{ alertCount }} items need attention">{{ alertCount }}</span></sc-if>
+    </button>
+    </nav>
+
+    <div class="chip" style="left:60.036cqw;top:1.016cqw;width:25.687cqw;height:5.854cqw;border:0.299cqw solid #d6904c;box-shadow:0 0.299cqw 0 rgba(222,170,118,.55);">
+      <span class="tb" style="left:1.493cqw;top:0.836cqw;">{{ day }}</span>
+      <span class="tb big" style="left:1.434cqw;top:2.21cqw;">{{ time }}</span>
+      <span class="divider" style="left:12.067cqw;top:1.075cqw;height:3.106cqw;"></span>
+    </div>
+    <button type="button" class="iconbtn" style="left:73.238cqw;top:1.434cqw;width:12.067cqw;height:5.018cqw;" onClick="{{ toggleUnit }}" aria-label="Weather in Bellevue: {{ temp }}, cloudy. Switch units" title="Switch °C / °F">
+      <svg viewBox="0 0 56 52" aria-hidden="true" style="left:0.657cqw;top:0.956cqw;width:3.345cqw;height:3.106cqw;position:absolute;">
+  <g stroke="#f5a623" stroke-width="3.5" stroke-linecap="round">
+    <path d="M36,4 V9 M48,9 L45,13 M53,21 H48 M24,9 L27,13"></path>
+  </g>
+  <circle cx="37" cy="21" r="9" fill="#fdc83a" stroke="#f0a020" stroke-width="2.5"></circle>
+  <path d="M10,46 C3,46 1,38 5,34 C4,27 11,22 17,25 C20,17 32,16 36,24 C44,23 49,30 46,37 C50,41 48,46 42,46 Z" fill="#a9d8f6" stroke="#3d2814" stroke-width="4.5" stroke-linejoin="round"></path>
+</svg>
+      <span class="tb" style="left:4.839cqw;top:0.657cqw;">Bellevue</span>
+      <span class="tb big" style="left:4.779cqw;top:2.091cqw;">{{ temp }}</span>
+      <span class="tb" style="left:7.706cqw;top:3.166cqw;font-size:1.016cqw;">Cloudy</span>
+    </button>
+
+    <div class="chip" style="left:86.738cqw;top:1.195cqw;width:12.246cqw;height:5.376cqw;border-radius:1.673cqw;background:linear-gradient(180deg,#fffaf0,#fdf3e2);box-shadow:0 0.299cqw 0 rgba(232,196,150,.5);">
+      <span class="divider" style="left:5.974cqw;top:1.016cqw;height:3.166cqw;background:#e2a970;"></span>
+    </div>
+    <button type="button" class="iconbtn wifi {{ wifiCls }}" style="left:87.694cqw;top:1.792cqw;width:4.182cqw;height:4.182cqw;" onClick="{{ openWifi }}" aria-label="Wi-Fi: {{ wifiLabel }}" aria-expanded="{{ wifiOpen }}" title="Wi-Fi">
+      <span style="position:absolute;left:0.299cqw;top:0.717cqw;width:3.584cqw;height:2.867cqw;"><svg viewBox="0 0 60 48" aria-hidden="true" style="width:100%;height:100%">
+  <g fill="none" stroke="#3d2814" stroke-width="7" stroke-linecap="round">
+    <path class="w3" d="M5,17 C20,3 40,3 55,17"></path>
+    <path class="w2" d="M14,27 C24,18 36,18 46,27"></path>
+  </g>
+  <path d="M22,37 C26,33 34,33 38,37 L30,45 Z" fill="#3d2814" stroke="#3d2814" stroke-width="4" stroke-linejoin="round"></path>
+  <path class="wslash" d="M8,4 L52,44" stroke="#d9433a" stroke-width="6" stroke-linecap="round"></path>
+</svg></span>
+    </button>
+    <button type="button" class="iconbtn settings {{ setCls }}" style="left:93.787cqw;top:1.792cqw;width:4.182cqw;height:4.182cqw;" onClick="{{ openSettings }}" aria-label="Settings" aria-expanded="{{ setOpen }}" title="Settings">
+      <span style="position:absolute;left:0.299cqw;top:0.299cqw;width:3.584cqw;height:3.584cqw;"><svg viewBox="0 0 60 60" aria-hidden="true" style="width:100%;height:100%">
+  <g class="gear"><path d="M28.7,4.0 L33.8,4.3 L36.7,11.2 L40.3,12.8 L47.5,10.7 L50.9,14.5 L48.1,21.4 L49.4,25.1 L56.0,28.7 L55.7,33.8 L48.8,36.7 L47.2,40.3 L49.3,47.5 L45.5,50.9 L38.6,48.1 L34.9,49.4 L31.3,56.0 L26.2,55.7 L23.3,48.8 L19.7,47.2 L12.5,49.3 L9.1,45.5 L11.9,38.6 L10.6,34.9 L4.0,31.3 L4.3,26.2 L11.2,23.3 L12.8,19.7 L10.7,12.5 L14.5,9.1 L21.4,11.9 L25.1,10.6 Z" fill="none" stroke="#3d2814" stroke-width="5.5" stroke-linejoin="round"></path>
+  <circle cx="30" cy="30" r="8" fill="none" stroke="#3d2814" stroke-width="5.5"></circle></g>
+</svg></span>
+    </button>
+
+    <button type="button" class="obj fridge {{ fridgeCls }}" style="left:86.619cqw;top:21.625cqw;width:13.262cqw;height:20.908cqw;" onClick="{{ tapFridge }}" aria-label="Fridge" title="Fridge">
+      <span class="lift"><svg viewBox="1450 362 222 350" aria-hidden="true">
+  <rect x="1482" y="682" width="40" height="26" rx="9" fill="#fff4e2" stroke="#4a2a0c" stroke-width="5"></rect>
+  <rect x="1604" y="682" width="40" height="26" rx="9" fill="#fff4e2" stroke="#4a2a0c" stroke-width="5"></rect>
+  <rect x="1457" y="368" width="208" height="321" rx="44" fill="#fde8c6" stroke="#4a2a0c" stroke-width="6"></rect>
+  <path d="M1472,386 C1465,420 1464,470 1467,510" stroke="#fff7ea" stroke-width="8" stroke-linecap="round" fill="none"></path>
+  <path d="M1470,540 C1466,580 1466,630 1470,668" stroke="#fff7ea" stroke-width="6" stroke-linecap="round" fill="none"></path>
+  <path d="M1459,521 H1663" stroke="#4a2a0c" stroke-width="5"></path>
+  <rect x="1475" y="456" width="21" height="51" rx="10.5" fill="#fff6e6" stroke="#6a3c14" stroke-width="5"></rect>
+  <rect x="1475" y="543" width="21" height="55" rx="10.5" fill="#fff6e6" stroke="#6a3c14" stroke-width="5"></rect>
+  <g class="f-leaf">
+    <path d="M1543,476 C1536,444 1564,418 1605,417 C1608,452 1584,476 1552,474 L1542,478" fill="#9fc72a" stroke="#2f5a10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></path>
+    <path d="M1552,468 C1566,452 1582,438 1598,424" stroke="#d6ee86" stroke-width="3" stroke-linecap="round" fill="none"></path>
+  </g>
+  <g class="f-note">
+    <g transform="rotate(8 1588 544)">
+      <rect x="1548" y="504" width="80" height="80" rx="5" fill="#fde77f" stroke="#b8701c" stroke-width="5"></rect>
+      <path d="M1588,560 C1572,550 1566,540 1570,532 C1574,524 1584,524 1588,532 C1592,524 1602,524 1606,532 C1610,540 1604,550 1588,560 Z" fill="none" stroke="#ee4c38" stroke-width="5" stroke-linejoin="round"></path>
+    </g>
+    <circle cx="1597" cy="507" r="10" fill="#f0622e" stroke="#b8441c" stroke-width="3"></circle>
+    <circle cx="1594" cy="504" r="3" fill="#ffb98f"></circle>
+  </g>
+</svg></span>
+    </button>
+    <sc-if value="{{ showJ }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="obj j {{ jCls }}" style="left:29.51cqw;top:19.952cqw;width:21.983cqw;height:16.726cqw;" onClick="{{ tapJ }}" aria-label="Froobie is napping" title="Froobie is napping">
+      <span class="lift"><img class="pimg body" src="assets/pet-j.png" alt="" draggable="false" style="left:0.293cqw;top:5.191cqw;width:19.02cqw;height:11.35cqw;"><span class="glow" style="left:-3.524cqw;top:1.792cqw;width:26.643cqw;height:18.16cqw;"></span><span class="poof" style="left:-4.48cqw;top:-3.405cqw;width:28.554cqw;height:28.554cqw;"><svg viewBox="-90 -90 180 180"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(0)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(45)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(90)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(135)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(225)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(270)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(315)"></rect></g></svg></span><svg viewBox="494 334 368 280" aria-hidden="true">
+  <g class="zz" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g class="z z1"><path d="M736,447 H757 L738,467 H760" stroke="#fff" stroke-width="15"></path><path d="M736,447 H757 L738,467 H760" stroke="#23a083" stroke-width="7"></path></g>
+    <g class="z z2"><path d="M774,413 H802 L777,442 H806" stroke="#fff" stroke-width="15"></path><path d="M774,413 H802 L777,442 H806" stroke="#23a083" stroke-width="7"></path></g>
+    <g class="z z3"><path d="M820,376 H850 L824,405 H854" stroke="#fff" stroke-width="15"></path><path d="M820,376 H850 L824,405 H854" stroke="#23a083" stroke-width="7"></path></g>
+  </g>
+</svg></span>
+    </button>
+    </sc-if>
+    <sc-if value="{{ showM }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="obj m {{ mCls }}" style="left:45.161cqw;top:31.362cqw;width:21.266cqw;height:20.311cqw;" onClick="{{ tapM }}" aria-label="Rosy is playing" title="Rosy is playing">
+      <span class="lift"><span class="shadow" style="left:2.151cqw;top:18.638cqw;width:17.921cqw;height:1.673cqw;"></span><img class="pimg spark" src="assets/pet-mspark.png" alt="" draggable="false" style="left:1.243cqw;top:5.102cqw;width:4.158cqw;height:6.117cqw;"><img class="pimg body" src="assets/pet-m.png" alt="" draggable="false" style="left:3.274cqw;top:5.006cqw;width:16.416cqw;height:15.078cqw;"><span class="glow" style="left:0.0cqw;top:0.478cqw;width:22.999cqw;height:24.134cqw;"></span><span class="poof" style="left:-0.836cqw;top:0.239cqw;width:24.612cqw;height:24.612cqw;"><svg viewBox="-90 -90 180 180"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(0)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(45)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(90)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(135)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(225)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(270)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(315)"></rect></g></svg></span></span>
+    </button>
+    </sc-if>
+    <sc-if value="{{ showB }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="obj bird {{ birdCls }}" style="left:66.069cqw;top:29.869cqw;width:14.098cqw;height:15.293cqw;" onClick="{{ tapBird }}" aria-label="Frizzle is reading" title="Frizzle is reading">
+      <span class="lift"><span class="shadow" style="left:2.091cqw;top:13.919cqw;width:8.841cqw;height:1.314cqw;"></span><img class="pimg spark" src="assets/pet-bspark.png" alt="" draggable="false" style="left:9.618cqw;top:0.131cqw;width:3.996cqw;height:4.092cqw;"><img class="pimg body" src="assets/pet-bird.png" alt="" draggable="false" style="left:0.346cqw;top:0.108cqw;width:11.947cqw;height:15.0cqw;"><span class="glow" style="left:-2.031cqw;top:-4.421cqw;width:16.726cqw;height:24.014cqw;"></span><span class="poof" style="left:-2.628cqw;top:-1.374cqw;width:17.921cqw;height:17.921cqw;"><svg viewBox="-90 -90 180 180"><g fill="#fdc30b" stroke="#fff" stroke-width="4" paint-order="stroke"><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(0)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(45)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(90)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(135)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(180)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(225)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(270)"></rect><rect x="-5" y="-82" width="10" height="20" rx="5" transform="rotate(315)"></rect></g></svg></span></span>
+    </button>
+    </sc-if>
+    <sc-if value="{{ isFridge }}" hint-placeholder-val="{{ false }}">
+    <section class="addview fridgeview" style="left:13.859cqw;top:7.766cqw;width:84.946cqw;height:47.192cqw;" aria-label="Fridge">
+      <div class="acol left">
+        <div class="ahead">
+          <div>
+            <div class="atitle">Heads up</div>
+            <div class="asub">{{ alertSub }}</div>
+          </div>
+          <span class="countpill warn {{ alertPillCls }}">{{ alertCount }}</span>
+        </div>
+        <div class="alist">
+          <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="3">
+            <div class="ncard {{ a.cls }}">
+              <span class="thumb"><img src="{{ a.img }}" alt=""></span>
+              <span class="ainfo">
+                <span class="nrow"><span class="aname">{{ a.name }}</span><span class="who" style="--wc:{{ a.whoColor }};"><span class="wdot"></span>{{ a.whoName }}</span></span>
+                <span class="nline">{{ a.msg }}</span>
+                <span class="stag {{ a.stCls }}">{{ a.stLabel }}</span>
+              </span>
+              <span class="exp {{ a.expCls }}"><span class="expd">{{ a.expDate }}</span><span class="expl">{{ a.expLeft }}</span></span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}">
+            <div class="aempty">Nothing about to expire. Nice work!</div>
+          </sc-if>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="sn">{{ itemCount }}</span><span class="sl">In the fridge</span></div>
+          <div class="stat"><span class="sn">{{ weekCount }}</span><span class="sl">Expiring this week</span></div>
+          <div class="stat sealed"><span class="sn">{{ sealedCount }}</span><span class="sl">Sealed</span></div>
+          <div class="stat open"><span class="sn">{{ openedCount }}</span><span class="sl">Opened</span></div>
+        </div>
+      </div>
+      <div class="acol right">
+        <div class="vhead">
+          <span class="vtitle">In the fridge</span>
+          <span class="chips" role="group" aria-label="Filter by roommate">
+            <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+              <button type="button" class="chip2 {{ f.cls }}" style="--wc:{{ f.color }};" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}">{{ f.label }}</button>
+            </sc-for>
+          </span>
+        </div>
+        <div class="feed">
+          <span class="livedot"></span><span class="fdl">Live</span>
+          <span class="ftxt">{{ feedText }}</span>
+        </div>
+        <div class="fgrid">
+          <sc-for list="{{ shelf }}" as="t" hint-placeholder-count="8">
+            <button type="button" class="ftile {{ t.cls }}" title="{{ t.title }}" data-tid="{{ t.id }}" onClick="{{ t.pick }}" aria-haspopup="menu" aria-expanded="{{ t.on }}">
+              <span class="fwho" style="background:{{ t.whoColor }};"></span>
+              <img src="{{ t.img }}" alt="">
+              <span class="fname">{{ t.name }}</span>
+              <span class="exp sm {{ t.expCls }}"><span class="expl">{{ t.expLeft }}</span></span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ shelfEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="aempty" style="grid-column:1 / -1;">Nothing here yet.</div>
+          </sc-if>
+          <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+            <div class="ctxmenu" style="{{ menuStyle }}" role="menu" aria-label="{{ sel.name }}">
+              <button type="button" role="menuitem" class="fact ate" onClick="{{ sel.ate }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5,12.5 L10,17 L19,7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ sel.ateLabel }}</button>
+              <button type="button" role="menuitem" class="fact toss" onClick="{{ sel.toss }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5,7 H19 M9,7 V4.5 H15 V7 M7,7 L8,20 H16 L17,7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>Tossed</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{ inRoom }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ bubbles }}" as="b" hint-placeholder-count="0">
+      <div class="pbub" style="{{ b.style }}" role="status">
+        <img src="{{ b.img }}" alt="">
+        <span class="pbt"><span class="pbh">{{ b.head }}</span><span class="pbm">{{ b.msg }} <span class="pbhl">{{ b.when }}</span></span></span>
+        <sc-if value="{{ b.multi }}" hint-placeholder-val="{{ false }}"><span class="pbn">{{ b.count }}</span></sc-if>
+        <span class="pbtail" style="{{ b.tail }}"></span>
+      </div>
+    </sc-for>
+    </sc-if>
+    <sc-if value="{{ inRoom }}" hint-placeholder-val="{{ true }}">
+    <div class="fwidget" style="left:60.036cqw;top:7.407cqw;width:18.28cqw;height:14.934cqw;" role="group" aria-label="{{ wAria }}">
+      <span class="wh">Fresh score <span class="wgrade" style="background:{{ gradeColor }};">{{ grade }}</span></span>
+      <span class="wbody">
+        <span class="wring" style="{{ ringStyle }}"><span class="whole"><span class="wpct">{{ score }}</span></span></span>
+        <span class="wleg"><sc-for list="{{ segs4 }}" as="g" hint-placeholder-count="4"><span class="wli"><span class="wdot2" style="background:{{ g.color }};"></span><span class="wln">{{ g.label }}</span><span class="wlc">{{ g.n }}</span></span></sc-for></span>
+      </span>
+      <span class="wbar"><sc-for list="{{ segs4 }}" as="g" hint-placeholder-count="4"><span class="wseg" style="{{ g.style }}"></span></sc-for></span>
+    </div>
+    <div class="fwidget" style="left:79.032cqw;top:7.407cqw;width:19.952cqw;height:14.934cqw;" role="group" aria-label="Eat first">
+      <span class="wh">Eat first <span class="wcount {{ urgCls }}">{{ alertCount }}</span></span>
+      <span class="weat">
+        <sc-for list="{{ eatFirst }}" as="e" hint-placeholder-count="3"><span class="wrow"><img src="{{ e.img }}" alt=""><span class="wrn"><span class="wrname">{{ e.name }}</span><span class="wdot2" style="background:{{ e.whoColor }};" title="{{ e.who }}"></span></span><span class="exp sm {{ e.expCls }}"><span class="expl">{{ e.left }}</span></span></span></sc-for>
+        <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}"><span class="wok">Everything is fresh!</span></sc-if>
+      </span>
+    </div>
+    </sc-if>
+    <sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+    <section class="addview" style="left:13.859cqw;top:7.766cqw;width:84.946cqw;height:47.192cqw;" aria-label="Add groceries">
+      <div class="acol left">
+        <div class="ahead">
+          <div>
+            <div class="atitle">My groceries</div>
+            <div class="asub">{{ listSub }}</div>
+          </div>
+          <span class="countpill">{{ itemCount }}</span>
+        </div>
+        <div class="alist">
+          <sc-for list="{{ items }}" as="it" hint-placeholder-count="3">
+            <div class="arow {{ it.cls }}">
+              <span class="thumb"><img src="{{ it.img }}" alt=""></span>
+              <span class="ainfo">
+                <span class="nrow"><span class="aname">{{ it.name }}</span><span class="who" style="--wc:{{ it.whoColor }};"><span class="wdot"></span>{{ it.whoName }}</span></span>
+                <span class="ameta">{{ it.meta }}</span>
+              </span>
+              <span class="exp {{ it.expCls }}"><span class="expd">{{ it.expDate }}</span><span class="expl">{{ it.expLeft }}</span></span>
+              <button type="button" class="rowx" onClick="{{ it.remove }}" aria-label="{{ it.removeLabel }}">×</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="aempty">Nothing logged yet. Tap the mic and tell me what you bought.</div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div class="acol right">
+        <div class="vhead">
+          <span class="modeseg" role="tablist" aria-label="Add with">
+            <button type="button" role="tab" class="{{ scanTabCls }}" aria-selected="{{ isScan }}" onClick="{{ toScan }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4,8 V6 A2,2 0 0 1 6,4 H8 M16,4 H18 A2,2 0 0 1 20,6 V8 M20,16 V18 A2,2 0 0 1 18,20 H16 M8,20 H6 A2,2 0 0 1 4,18 V16 M7,9 V15 M10,9 V15 M13,9 V15 M16,9 V15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>Scan</button>
+            <button type="button" role="tab" class="{{ voiceTabCls }}" aria-selected="{{ isVoice }}" onClick="{{ toVoice }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"></rect><path d="M5.5,11 C5.5,15 8.5,17.5 12,17.5 C15.5,17.5 18.5,15 18.5,11 M12,17.5 V21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>Voice</button>
+          </span>
+          <span class="live {{ liveCls }}"><span class="dot"></span>{{ liveText }}</span>
+        </div>
+
+        <sc-if value="{{ isScan }}" hint-placeholder-val="{{ true }}">
+        <div class="camwrap">
+          <div class="cam {{ camCls }}">
+            <video class="camvid" ref="{{ camRef }}" aria-hidden="true"></video>
+            <sc-if value="{{ noCam }}" hint-placeholder-val="{{ true }}"><span class="camfake"><span class="cf1"></span><span class="cf2"></span><span class="cf3"></span></span></sc-if>
+            <span class="cbr tl"></span><span class="cbr tr"></span><span class="cbr bl"></span><span class="cbr br"></span>
+            <span class="scanline"></span>
+            <span class="flash2"></span>
+            <sc-if value="{{ scanDone }}" hint-placeholder-val="{{ false }}">
+              <span class="detect"><img src="{{ d.img }}" alt=""></span>
+            </sc-if>
+            <span class="camtop"><span class="camwho" style="--wc:{{ whoColor }};"><span class="wdot"></span>{{ whoShort }}</span><span class="camhint">{{ camHint }}</span></span>
+            <span class="chips3">
+              <span class="cchip {{ chipBar }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5,6 V18 M8,6 V18 M11,6 V18 M14,6 V18 M17,6 V18 M20,6 V18" stroke="currentColor" stroke-width="2.2"></path></svg>{{ chipBarText }}</span>
+              <span class="cchip {{ chipDate }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"></rect><path d="M4,10 H20 M9,3 V7 M15,3 V7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>{{ chipDateText }}</span>
+            </span>
+          </div>
+          <div class="camctl">
+            <button type="button" class="warrow" onClick="{{ prevWho }}" aria-label="Previous roommate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15,5 L8,12 L15,19" fill="none" stroke="#3d2814" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            <button type="button" class="shutter {{ shutCls }}" onClick="{{ shoot }}" aria-label="{{ shutLabel }}"><span></span></button>
+            <button type="button" class="warrow" onClick="{{ nextWho }}" aria-label="Next roommate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#3d2814" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            <sc-if value="{{ needDate }}" hint-placeholder-val="{{ false }}"><button type="button" class="saydate" onClick="{{ sayDate }}">No date found · Say it</button></sc-if>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ isVoice }}" hint-placeholder-val="{{ false }}">
+        <div class="vrow">
+        <div class="tfloat {{ tboxCls }}" aria-live="polite"><sc-for list="{{ segs }}" as="g" hint-placeholder-count="0"><span class="{{ g.cls }}">{{ g.t }}</span></sc-for><sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}"><span class="caret"></span></sc-if><sc-if value="{{ noTranscript }}" hint-placeholder-val="{{ true }}"><span class="tph">“I got two cartons of milk, expires December 8th…”</span></sc-if></div>
+        <div class="orbzone">
+          <div class="whorow">
+            <button type="button" class="warrow" onClick="{{ prevWho }}" aria-label="Previous roommate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15,5 L8,12 L15,19" fill="none" stroke="#3d2814" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+            <div class="stage" style="width:17.921cqw;height:10.514cqw;">
+              <span class="ring r1" style="left:5.615cqw;top:2.867cqw;width:6.691cqw;height:6.691cqw;"></span><span class="ring r2" style="left:5.615cqw;top:2.867cqw;width:6.691cqw;height:6.691cqw;"></span><span class="ring r3" style="left:5.615cqw;top:2.867cqw;width:6.691cqw;height:6.691cqw;"></span>
+              <span class="micwrap {{ orbCls }}" style="transform-origin:8.961cqw 6.213cqw;"><sc-if value="{{ who_froobie }}" hint-placeholder-val="{{ false }}"><img class="micpet" src="assets/mic-froobie.png" alt="" draggable="false" style="left:5.438cqw;top:0.098cqw;width:7.05cqw;height:9.684cqw;"></sc-if><sc-if value="{{ who_rosy }}" hint-placeholder-val="{{ false }}"><img class="micpet" src="assets/mic-rosy.png" alt="" draggable="false" style="left:5.449cqw;top:2.642cqw;width:10.597cqw;height:7.15cqw;"></sc-if><sc-if value="{{ who_frizzle }}" hint-placeholder-val="{{ false }}"><img class="micpet" src="assets/mic-frizzle.png" alt="" draggable="false" style="left:5.434cqw;top:2.655cqw;width:7.05cqw;height:8.126cqw;"></sc-if></span>
+              <button type="button" class="orbhit {{ orbCls }}" style="left:5.257cqw;top:2.509cqw;width:7.407cqw;height:7.407cqw;" onClick="{{ toggleMic }}" aria-label="{{ micLabel }}" aria-pressed="{{ isListening }}"></button>
+            </div>
+            <button type="button" class="warrow" onClick="{{ nextWho }}" aria-label="Next roommate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#3d2814" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          </div>
+        </div>
+        </div>
+        </sc-if>
+        <div class="dcard {{ dCls }}">
+          <span class="dthumb"><sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}"><img src="{{ d.img }}" alt=""></sc-if><sc-if value="{{ cantAdd }}" hint-placeholder-val="{{ true }}"><span class="qmark">?</span></sc-if></span>
+          <div class="dfields">
+            <label class="fld wide"><span>Item</span><input type="text" value="{{ d.name }}" onChange="{{ d.setName }}" placeholder="Waiting for an item"></label>
+            <label class="fld"><span>Brand</span><input type="text" value="{{ d.brand }}" onChange="{{ d.setBrand }}" placeholder="Any brand"></label>
+            <label class="fld qty"><span>Qty</span><input type="number" min="1" value="{{ d.qty }}" onChange="{{ d.setQty }}"></label>
+            <label class="fld date"><span>Purchased</span><input type="date" value="{{ d.bought }}" onChange="{{ d.setBought }}"></label>
+            <label class="fld date"><span>Expires {{ d.estNote }}</span><input type="date" value="{{ d.exp }}" onChange="{{ d.setExp }}"></label>
+            <span class="exp big {{ d.expCls }}"><span class="expl">{{ d.expLeft }}</span></span>
+          </div>
+        </div>
+
+        <div class="vbtns">
+          <button type="button" class="vbtn ghost" onClick="{{ clearDraft }}">Clear</button>
+          <button type="button" class="vbtn go {{ addCls }}" onClick="{{ addItem }}" aria-disabled="{{ cantAdd }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.553cqw;height:1.553cqw;"><path d="M12,5 V19 M5,12 H19" stroke="#3d2814" stroke-width="3.4" stroke-linecap="round"></path></svg>
+            Add to my groceries
+          </button>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ night }}" hint-placeholder-val="{{ false }}"><div class="night"></div></sc-if>
+    <sc-if value="{{ anyOpen }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="scrim" onClick="{{ closePanel }}" aria-label="Close panel" tabindex="-1"></button>
+    </sc-if>
+    <sc-if value="{{ wifiOpen }}" hint-placeholder-val="{{ false }}">
+      <section class="panel" style="left:71.446cqw;top:7.646cqw;width:27.599cqw;" role="dialog" aria-label="Wi-Fi">
+        <span class="tail" style="left:17.921cqw;"></span>
+        <div class="phead">
+          <span class="ptitle">Wi-Fi</span>
+          <button type="button" class="sw {{ wifiSw }}" role="switch" aria-checked="{{ wifiOn }}" aria-label="Wi-Fi" onClick="{{ toggleWifi }}"><span class="knob"></span></button>
+          <button type="button" class="pclose" onClick="{{ closePanel }}" aria-label="Close">×</button>
+        </div>
+        <sc-if value="{{ wifiOn }}" hint-placeholder-val="{{ true }}">
+          <div class="plabel">Networks</div>
+          <div class="plist">
+            <sc-for list="{{ nets }}" as="n" hint-placeholder-count="4">
+              <button type="button" class="prow {{ n.cls }}" onClick="{{ n.pick }}" aria-label="{{ n.aria }}">
+                <svg class="sig" viewBox="0 0 24 20" aria-hidden="true"><g fill="#3d2814"><rect x="1" y="14" width="4.5" height="5" rx="1.5"></rect><rect x="7.5" y="10" width="4.5" height="9" rx="1.5" opacity="{{ n.b2 }}"></rect><rect x="14" y="5" width="4.5" height="14" rx="1.5" opacity="{{ n.b3 }}"></rect></g></svg>
+                <span class="pname">{{ n.name }}</span>
+                <span class="pstat">{{ n.status }}</span>
+                <span class="plock {{ n.lockCls }}"><svg class="lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2.5" fill="#c47d3c"></rect><path d="M5,8 V5.5 A3,3 0 0 1 11,5.5 V8" fill="none" stroke="#c47d3c" stroke-width="2.4"></path></svg></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ wifiOff }}" hint-placeholder-val="{{ false }}">
+          <div class="pempty">Wi-Fi is off. The pets are fine without it.</div>
+        </sc-if>
+      </section>
+    </sc-if>
+    <sc-if value="{{ setOpen }}" hint-placeholder-val="{{ false }}">
+      <section class="panel" style="left:71.446cqw;top:7.646cqw;width:27.599cqw;" role="dialog" aria-label="Settings">
+        <span class="tail" style="left:{{ tailL }};"></span>
+        <div class="phead">
+          <span class="ptitle">Settings</span>
+          <button type="button" class="pclose" onClick="{{ closePanel }}" aria-label="Close">×</button>
+        </div>
+        <div class="plist">
+          <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="4">
+            <div class="prow static">
+              <span class="pname">{{ t.label }}<span class="psub">{{ t.sub }}</span></span>
+              <button type="button" class="sw {{ t.cls }}" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" onClick="{{ t.flip }}"><span class="knob"></span></button>
+            </div>
+          </sc-for>
+          <div class="prow static">
+            <span class="pname">Temperature<span class="psub">Weather chip units</span></span>
+            <span class="seg" role="group" aria-label="Temperature unit">
+              <button type="button" class="{{ cCls }}" aria-pressed="{{ isC }}" onClick="{{ setC }}">°C</button>
+              <button type="button" class="{{ fCls }}" aria-pressed="{{ s_f }}" onClick="{{ setF }}">°F</button>
+            </span>
+          </div>
+          <button type="button" class="reset" onClick="{{ resetDemo }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.434cqw;height:1.434cqw;"><path d="M4.5,12 A7.5,7.5 0 1 0 7,6.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path><path d="M3.5,3 V9 H9.5 Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+            Reset demo to start
+          </button>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div class="toast" role="status">{{ toast }}</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+// ===== Wizard-of-Oz grocery database =====
+const FOOD_DB = [
+  'apple|apple,apples,honeycrisp,fuji,gala|Honeycrisp Apples||21',
+  'green-apple|green apple,green apples,granny smith|Granny Smith Apples||21',
+  'banana|banana,bananas|Bananas||5',
+  'orange|orange,oranges,navel|Navel Oranges||14',
+  'lemon|lemon,lemons|Lemons||21',
+  'strawberry|strawberry,strawberries|Strawberries|Driscoll\'s|5',
+  'blueberry|blueberry,blueberries|Blueberries|Driscoll\'s|7',
+  'grapes|grape,grapes|Red Grapes||7',
+  'watermelon|watermelon|Watermelon||7',
+  'avocado|avocado,avocados|Hass Avocados||4',
+  'tomato|tomato,tomatoes|Roma Tomatoes||7',
+  'carrot|carrot,carrots|Carrots||21',
+  'broccoli|broccoli|Broccoli Crowns||6',
+  'lettuce|lettuce,spinach,greens,romaine,cabbage|Baby Spinach|Earthbound Farm|6',
+  'corn|corn|Sweet Corn||5',
+  'eggs|eggs,dozen eggs,carton of eggs|Pasture-Raised Eggs|Vital Farms|28',
+  'egg|egg|Egg||28',
+  'milk|milk,whole milk,2% milk,skim milk|Whole Milk|Horizon Organic|10',
+  'strawberry-milk|strawberry milk|Strawberry Milk|Horizon Organic|10',
+  'oat-milk|oat milk|Oat Milk|Oatly|10',
+  'almond-milk|almond milk|Almond Milk|Califia Farms|10',
+  'soy-milk|soy milk|Soy Milk|Silk|10',
+  'cheese|cheese,cheddar,sharp cheddar,mozzarella|Sharp Cheddar|Tillamook|45',
+  'butter|butter|Salted Butter|Kerrygold|60',
+  'yogurt|yogurt,yoghurt,greek yogurt,yogurts|Greek Yogurt|Chobani|21',
+  'strawberry-yogurt|strawberry yogurt|Strawberry Yogurt|Chobani|21',
+  'blueberry-yogurt|blueberry yogurt|Blueberry Yogurt|Chobani|21',
+  'orange-juice|orange juice,oj|Orange Juice|Tropicana|10',
+  'apple-juice|apple juice|Apple Juice|Martinelli\'s|14',
+  'water|water,bottled water|Spring Water|Crystal Geyser|365',
+  'steak|steak,beef,ribeye,sirloin|Ribeye Steak||4',
+  'chicken|chicken,drumsticks,chicken breast,chicken thighs|Chicken Drumsticks|Foster Farms|3',
+  'salmon|salmon|Atlantic Salmon||2',
+  'shrimp|shrimp,prawns|Shrimp||2',
+  'fish|fish,cod,tilapia|Fresh Cod||2',
+  'tuna|tuna,canned tuna|Canned Tuna|StarKist|730',
+  'bacon|bacon|Thick-Cut Bacon|Oscar Mayer|7',
+  'sausage|sausage,sausages,bratwurst|Sausages|Johnsonville|7',
+  'ham|ham|Spiral Ham||5',
+  'hotdog|hot dog,hot dogs,hotdog,hotdogs|Beef Hot Dogs|Hebrew National|14',
+  'deli-meat|deli meat,turkey,salami,lunch meat|Sliced Turkey|Boar\'s Head|5',
+  'tofu|tofu|Firm Tofu|House Foods|14',
+  'jam|jam,jelly,preserves|Strawberry Jam|Smucker\'s|180',
+  'peanut-butter|peanut butter|Peanut Butter|Jif|180',
+  'choc-spread|nutella,chocolate spread,hazelnut spread|Hazelnut Spread|Nutella|180',
+  'ramen|ramen|Fresh Ramen||3',
+  'rice|rice|Jasmine Rice||365',
+  'salad|salad,salad kit|Salad Kit|Taylor Farms|4',
+  'curry|curry|Chicken Curry||3',
+  'spaghetti|spaghetti,pasta|Spaghetti|Barilla|365',
+  'pizza|pizza,frozen pizza|Frozen Pizza|DiGiorno|90',
+  'burger|burger,burgers,patties|Burger Patties||3',
+  'fries|fries,french fries|Frozen Fries|Ore-Ida|180',
+  'onigiri|onigiri,rice ball|Onigiri||2',
+  'sandwich|sandwich|Turkey Sandwich||2',
+  'burrito|burrito,burritos|Frozen Burritos|Amy\'s|120',
+  'cup-noodles|cup noodles,cup of noodles,instant noodles|Cup Noodles|Nissin|365',
+  'cereal|cereal|Honey Bunches of Oats|Post|180',
+  'bread-bag|bread,sliced bread|Whole Grain Bread|Dave\'s Killer Bread|7',
+  'bread|loaf,sourdough,brioche|Sourdough Loaf||4',
+  'lays|lays,lay\'s,potato chips,chips|Classic Potato Chips|Lay\'s|60',
+  'lays-green|sour cream and onion|Sour Cream & Onion Chips|Lay\'s|60',
+  'doritos|doritos,nacho cheese|Nacho Cheese Doritos|Doritos|60',
+  'doritos-purple|cool ranch|Cool Ranch Doritos|Doritos|60',
+  'pringles|pringles|Original Pringles|Pringles|90',
+  'pringles-green|sour cream pringles|Sour Cream & Onion Pringles|Pringles|90',
+  'oreo|oreo,oreos|Oreo Cookies|Oreo|90',
+  'oreo-strawberry|strawberry oreo,strawberry oreos|Strawberry Oreos|Oreo|90',
+  'coke|coke,coca cola,coca-cola|Coca-Cola|Coca-Cola|270',
+  'pepsi|pepsi|Pepsi|Pepsi|270',
+  'sprite|sprite|Sprite|Sprite|270',
+  'frappuccino|frappuccino|Bottled Frappuccino|Starbucks|60',
+  'coffee|coffee,cold brew|Cold Brew Coffee|Starbucks|14',
+  'haagen-dazs|haagen dazs,häagen-dazs,haagen-dazs|Vanilla Ice Cream|Häagen-Dazs|120',
+  'ben-jerrys|ben and jerry\'s,ben & jerry\'s,ben and jerrys|Ice Cream Pint|Ben & Jerry\'s|120',
+  'ice-cream|ice cream,ice-cream|Ice Cream Cones||120',
+].map(r => { const [icon, k, name, brand, days] = r.split('|'); return { icon, k: k.split(','), name, brand, days: +days }; });
+const BRANDS = ['Horizon Organic', 'Horizon', 'Vital Farms', 'Driscoll\'s', 'Earthbound Farm', 'Earthbound', 'Chobani', 'Fage', 'Tillamook', 'Kerrygold', 'Tropicana', 'Oatly', 'Silk', 'Califia', 'Foster Farms', 'Oscar Mayer', 'Dave\'s Killer Bread', 'Dave\'s', 'Kirkland', 'Trader Joe\'s', 'Organic Valley', 'Fairlife', 'Barilla', 'Smucker\'s', 'Jif', 'Starbucks', 'Nissin', 'Boar\'s Head', 'Annie\'s'];
+const WIZ_SCRIPTS = [
+  'I just got two cartons of Horizon whole milk, expires December 8th',
+  'A dozen Vital Farms eggs, best by December 21st',
+  'Driscoll\'s strawberries, they\'ll probably go bad in four days',
+  'Earthbound baby spinach, expiration date December 5th',
+  'Four Chobani Greek yogurts, expires on the 18th',
+  'Dave\'s Killer Bread, expires December 3rd, actually make that December 6th',
+  'Tillamook sharp cheddar, use by January 12th',
+  'Some Atlantic salmon for dinner, eat it by tomorrow',
+  'Two bags of cool ranch Doritos, good until March 1st',
+];
+const NUMW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, dozen: 12, couple: 2, few: 3 };
+const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30 };
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const DAY0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fromIso = s => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
+function parseGrocery(text) {
+  const low = text.toLowerCase(), today = DAY0(), spans = [];
+  // item: longest keyword wins
+  let item = null, kw = null, kwAt = -1;
+  FOOD_DB.forEach(e => e.k.forEach(k => {
+    const re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+    const m = re.exec(low);
+    if (m && (!kw || k.length > kw.length)) { item = e; kw = k; kwAt = m.index; }
+  }));
+  if (item) spans.push([kwAt, kwAt + kw.length, 'hl-item']);
+  // brand
+  let brand = item ? item.brand : '';
+  for (const b of BRANDS) { const i = low.indexOf(b.toLowerCase()); if (i >= 0) { brand = b === 'Horizon' ? 'Horizon Organic' : b === 'Earthbound' ? 'Earthbound Farm' : b === 'Dave\'s' ? 'Dave\'s Killer Bread' : b; spans.push([i, i + b.length, 'hl-brand']); break; } }
+  // date: last mention wins (lets people correct themselves)
+  let exp = null, dm = null, m;
+  const mre = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}|[a-z]+)(st|nd|rd|th)?\b/g;
+  while ((m = mre.exec(low))) {
+    const day = /^\d+$/.test(m[2]) ? +m[2] : ORD[m[2]]; if (!day) continue;
+    let d = new Date(today.getFullYear(), MONTHS.indexOf(m[1].slice(0, 3)), day);
+    if (d < addDays(today, -30)) d = new Date(today.getFullYear() + 1, d.getMonth(), day);
+    if (!dm || m.index >= dm[0]) { exp = d; dm = [m.index, m.index + m[0].length]; }
+  }
+  const rel = [
+    [/\bthe (\d{1,2})(st|nd|rd|th)\b/g, mm => { let d = new Date(today.getFullYear(), today.getMonth(), +mm[1]); if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, +mm[1]); return d; }],
+    [/\b(?:in\s+)?(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|couple of|few)\s+(day|days|week|weeks)\b/g, mm => { const n = /^\d+$/.test(mm[1]) ? +mm[1] : (NUMW[mm[1].split(' ')[0]] || 1); return addDays(today, mm[2].startsWith('week') ? n * 7 : n); }],
+    [/\btomorrow\b/g, () => addDays(today, 1)],
+    [/\btoday\b|\btonight\b/g, () => today],
+    [/\bnext week\b/g, () => addDays(today, 7)],
+  ];
+  rel.forEach(([re, f]) => { let mm; while ((mm = re.exec(low))) { if (!dm || mm.index >= dm[0]) { exp = f(mm); dm = [mm.index, mm.index + mm[0].length]; } } });
+  if (dm) spans.push([dm[0], dm[1], 'hl-date']);
+  // quantity (outside the date phrase)
+  let qty = 1; const qre = /\b(\d+|a dozen|dozen|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|couple)\b/g;
+  while ((m = qre.exec(low))) {
+    if (dm && m.index >= dm[0] && m.index < dm[1]) continue;
+    if (/^\d+$/.test(m[1]) && dm && m.index > dm[0] - 3) continue;
+    qty = /^\d+$/.test(m[1]) ? +m[1] : NUMW[m[1].replace('a ', '')]; spans.push([m.index, m.index + m[0].length, 'hl-qty']);
+    if (item && item.icon === 'eggs' && qty === 12) qty = 1;
+    break;
+  }
+  const estimated = !exp && !!item;
+  if (!exp && item) exp = addDays(today, item.days);
+  // segments for highlighted transcript
+  spans.sort((a, b) => a[0] - b[0]);
+  const segs = []; let at = 0;
+  spans.forEach(([a, b, cls]) => { if (a < at) return; if (a > at) segs.push({ t: text.slice(at, a), cls: '' }); segs.push({ t: text.slice(a, b), cls: 'hl ' + cls }); at = b; });
+  if (at < text.length) segs.push({ t: text.slice(at), cls: '' });
+  return { item, brand, exp, estimated, qty, segs };
+}
+function expInfo(exp) {
+  const n = Math.round((exp - DAY0()) / 864e5);
+  return {
+    date: exp.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    left: n < 0 ? 'Expired' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n + ' days',
+    cls: n <= 2 ? 'red' : n <= 7 ? 'amber' : 'green',
+  };
+}
+const ROOMIES = { froobie: { name: 'Froobie', color: '#8db51f', pitch: 1.0 }, rosy: { name: 'Rosy', color: '#ef8a8a', pitch: 1.35 }, frizzle: { name: 'Frizzle', color: '#5aa6ec', pitch: 1.2 } };
+const ROOMIE_ORDER = ['froobie', 'rosy', 'frizzle'];
+const SCAN_SCRIPTS = [
+  ['Horizon whole milk expires December 8th', false],
+  ['Chobani Greek yogurt, best by December 18th', false],
+  ['Driscoll\'s strawberries', true],
+  ['Vital Farms eggs, best by December 21st', false],
+  ['Tillamook sharp cheddar, use by January 12th', false],
+  ['Earthbound baby spinach', true],
+];
+const shortName = n => n.toLowerCase().replace(/^(hass|baby|greek|sharp|pasture-raised|whole grain|thick-cut|atlantic|classic|original|fresh|frozen|firm|sliced|navel|roma|red|sweet|salted|beef) /, '');
+const isPl = n => /s$/i.test(n) && !/(hummus|asparagus|couscous|juice)$/i.test(n);
+const expPhrase = (n, d) => { const v = isPl(n) ? ['expire', 'expired'] : ['expires', 'expired']; return d < 0 ? (-d === 1 ? ' ' + v[1] + ' yesterday' : ' ' + v[1] + ' ' + -d + ' days ago') : d === 0 ? ' ' + v[0] + ' today!' : d === 1 ? ' ' + v[0] + ' tomorrow' : ' ' + v[0] + ' in ' + d + ' days'; };
+const SEED_ITEMS = () => [
+  { id: 's1', who: 'froobie', icon: 'lettuce', name: 'Baby Spinach', brand: 'Earthbound Farm', qty: 1, exp: iso(addDays(DAY0(), -1)), opened: true, openedAgo: '3 days ago' },
+  { id: 's2', who: 'froobie', icon: 'avocado', name: 'Hass Avocados', brand: '', qty: 3, exp: iso(addDays(DAY0(), 1)) },
+  { id: 's3', who: 'rosy', icon: 'strawberry', name: 'Strawberries', brand: 'Driscoll\'s', qty: 1, exp: iso(addDays(DAY0(), 2)) },
+  { id: 's9', who: 'frizzle', icon: 'milk', name: 'Whole Milk', brand: 'Horizon Organic', qty: 1, exp: iso(addDays(DAY0(), 0)), opened: true, openedAgo: '2 days ago' },
+  { id: 's4', who: 'froobie', icon: 'banana', name: 'Bananas', brand: '', qty: 6, exp: iso(addDays(DAY0(), 3)) },
+  { id: 's5', who: 'rosy', icon: 'yogurt', name: 'Greek Yogurt', brand: 'Chobani', qty: 4, exp: iso(addDays(DAY0(), 6)), opened: true, openedAgo: 'yesterday' },
+  { id: 's6', who: 'frizzle', icon: 'orange-juice', name: 'Orange Juice', brand: 'Tropicana', qty: 1, exp: iso(addDays(DAY0(), 9)), opened: true, openedAgo: '4 days ago' },
+  { id: 's7', who: 'froobie', icon: 'eggs', name: 'Pasture-Raised Eggs', brand: 'Vital Farms', qty: 1, exp: iso(addDays(DAY0(), 18)) },
+  { id: 's8', who: 'rosy', icon: 'cheese', name: 'Sharp Cheddar', brand: 'Tillamook', qty: 1, exp: iso(addDays(DAY0(), 40)) },
+];
+
+class Component extends DCLogic {
+  static INIT = { toast: null, wifi: true, net: 'Cozy Nest', f: false, fx: {}, stars: 0, panel: null, anim: true, notes: true, night: false, screen: 'title', sel: null, pet: 'j', spawn: null, hatching: false, muted: false, view: 'room', items: null, vstate: 'idle', transcript: '', editing: false, scriptIdx: 0, draft: {}, newId: null, voice: true, src: null, who: null, saved: 0, tossed: 0, ff: 'all', addMode: 'voice', scan: 'idle', scanIdx: 0, scanMiss: false, log: [], selId: null, cam: 'off' };
+  state = { now: new Date(), ...Component.INIT, items: SEED_ITEMS() };
+  componentDidMount() { this.t = setInterval(() => this.setState({ now: new Date() }), 1000); this.fxT = {}; window.__simKey = k => this.simKey(k); this.onFin = e => { if (e.target && e.target.tagName === 'BUTTON') this.lastNav = e.target; }; document.addEventListener('focusin', this.onFin); window.__simMode = on => { document.documentElement.classList.toggle('btnmode', on); this.forceUpdate(); }; this.onKey = e => this.handleKey(e); this.onKeyUp = e => { if (e.code === 'Space' && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) e.preventDefault(); }; this.onPtr = e => { const b = e.target && e.target.closest && e.target.closest('.room button'); if (b) { this.kbd = false; b.focus({ preventScroll: true }); } }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('pointerdown', this.onPtr, true); window.addEventListener('keydown', this.onKey); }
+  componentWillUnmount() { window.removeEventListener('keyup', this.onKeyUp, true); window.removeEventListener('pointerdown', this.onPtr, true); this.stopCam(); clearTimeout(this.scT); clearTimeout(this.scT2); this.stopRec(true); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); clearTimeout(this.hT); clearTimeout(this.sT); window.removeEventListener('keydown', this.onKey); clearInterval(this.t); clearTimeout(this.tt); Object.values(this.fxT || {}).forEach(clearTimeout); }
+  say(msg) { if (!this.state.notes) return; clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  fx(key, ms) {
+    clearTimeout(this.fxT[key]);
+    this.setState(s => ({ fx: { ...s.fx, [key]: false } }), () => {
+      requestAnimationFrame(() => this.setState(s => ({ fx: { ...s.fx, [key]: true } })));
+      this.fxT[key] = setTimeout(() => this.setState(s => ({ fx: { ...s.fx, [key]: false } })), ms);
+    });
+  }
+
+  speak(text) {
+    const st = this.state;
+    if (!st.voice || st.muted || !text) return;
+    try {
+      const ss = window.speechSynthesis; if (!ss) return;
+      ss.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = (ROOMIES[this.whoOf(st)] || {}).pitch || 1.15;
+      const vs = ss.getVoices(), pick = vs.find(v => /Samantha|Google US English|Jenny|Aria|Zira/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang));
+      if (pick) u.voice = pick;
+      ss.speak(u);
+    } catch (e) {}
+  }
+  toReview() {
+    const st = this.state;
+    if (!st.transcript || !st.transcript.trim()) { this.setState({ vstate: 'idle' }); return; }
+    this.setState({ vstate: 'review' }, () => {
+      const dr = this.draftOf(this.state);
+      if (!dr.name) { this.speak("Sorry, I didn't catch the item. Can you say it again?"); return; }
+      const when = dr.exp ? dr.exp.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
+      const q = +dr.qty > 1 ? dr.qty + ' ' : '';
+      this.speak('Got it. ' + q + (dr.brand ? dr.brand + ' ' : '') + dr.name + (when ? (dr.estimated ? ', probably good until ' : ', expires ') + when : '') + '. Want me to add it?');
+    });
+  }
+  stopRec(silent) {
+    clearTimeout(this.silT);
+    const r = this.rec; this.rec = null;
+    if (r) { r.onresult = r.onerror = r.onend = null; try { r.stop(); } catch (e) {} }
+  }
+  startReal() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || this.srBroken) return false;
+    let rec;
+    try { rec = new SR(); } catch (e) { this.srBroken = true; return false; }
+    rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    let finalText = '';
+    const arm = ms => { clearTimeout(this.silT); this.silT = setTimeout(() => { if (this.rec === rec) { this.stopRec(); this.toReview(); } }, ms); };
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; }
+      const txt = (finalText + interim).replace(/\s+/g, ' ').trim();
+      this.setState({ transcript: txt.charAt(0).toUpperCase() + txt.slice(1) });
+      arm(1800);
+    };
+    rec.onerror = e => {
+      if (this.rec !== rec) return;
+      if (/not-allowed|service-not-allowed|audio-capture|network/.test(e.error)) {
+        this.srBroken = true; this.stopRec();
+        this.say('Mic not available here, playing a demo line');
+        this.listen(this.state.scriptIdx);
+      }
+    };
+    rec.onend = () => { if (this.rec === rec) { this.rec = null; clearTimeout(this.silT); this.toReview(); } };
+    this.rec = rec;
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    this.setState({ vstate: 'listening', transcript: '', draft: {}, editing: false, src: 'mic' });
+    try { rec.start(); } catch (e) { this.rec = null; this.srBroken = true; return false; }
+    arm(8000);
+    return true;
+  }
+  listen(idx) {
+    clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec();
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    const text = WIZ_SCRIPTS[((idx % WIZ_SCRIPTS.length) + WIZ_SCRIPTS.length) % WIZ_SCRIPTS.length];
+    const words = text.split(' '); let n = 0;
+    this.setState({ vstate: 'listening', transcript: '', draft: {}, editing: false, scriptIdx: idx + 1, src: 'script' });
+    this.vT = setInterval(() => {
+      n++; this.setState({ transcript: words.slice(0, n).join(' ') });
+      if (n >= words.length) { clearInterval(this.vT); this.vT2 = setTimeout(() => this.toReview(), 550); }
+    }, 230);
+  }
+  toggleMic() {
+    const st = this.state;
+    if (st.vstate === 'listening') { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.toReview(); return; }
+    if (!this.startReal()) this.listen(st.scriptIdx);
+  }
+  petTalk(k, fallback) {
+    const st = this.state, today = DAY0(), days = it => Math.round((fromIso(it.exp) - today) / 864e5);
+    const mine = st.items.filter(it => it.who === k && days(it) <= 3).sort((a, b) => fromIso(a.exp) - fromIso(b.exp));
+    if (!mine.length) { this.say(fallback + ', all fresh!'); return; }
+    const parts = mine.map(it => { const d = days(it), sn = shortName(it.name); return 'your ' + sn + expPhrase(sn, d).replace('!', ''); });
+    const line = 'Hi! ' + parts.join(', and ') + '.';
+    this.say(ROOMIES[k].name + ': ' + mine.length + ' to eat soon');
+    const prev = st.who; this.state.who = k; this.speak(line); this.state.who = prev;
+  }
+
+
+  camSync() {
+    const s = this.state, want = s.screen === 'home' && s.view === 'add' && s.addMode === 'scan';
+    if (want) this.startCam(); else if (this.stream) this.stopCam();
+  }
+  simKey(k) {
+    this.kbd = true;
+    { const a = document.activeElement, items = this.navItems(); if (!items.includes(a) && this.lastNav && items.includes(this.lastNav)) this.lastNav.focus({ preventScroll: true }); }
+    if (k === ' ' && this.state.screen !== 'home') k = 'Enter';
+    if (k === 'Escape' && this.state.screen === 'title') { const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); return; }
+    if (k === 'Enter') { const cur = document.activeElement; if (this.confirmDraft(cur)) return; if (cur && cur.classList.contains('card') && document.documentElement.classList.contains('btnmode') && this.navItems().includes(cur)) { cur.click(); setTimeout(() => { const h = document.querySelector('.hatch'); if (h) h.click(); }, 60); return; } if (cur && cur.tagName === 'BUTTON' && this.navItems().includes(cur)) cur.click(); else { const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); } return; }
+    this.handleKey({ key: k, code: k === ' ' ? 'Space' : '', target: document.body, preventDefault() {} });
+  }
+  navScope() {
+    return document.querySelector('.room .panel') || document.querySelector('.room .ctxmenu') || document.querySelector('.room');
+  }
+  navItems() {
+    const root = this.navScope(); if (!root) return [];
+    return [...root.querySelectorAll('button')].filter(b => {
+      if (b.classList.contains('scrim') || b.disabled) return false;
+      if (b.classList.contains('obj') && (this.state.view !== 'room' || document.documentElement.classList.contains('btnmode'))) return false;
+      const r = b.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+      const cs = getComputedStyle(b); return cs.visibility !== 'hidden' && cs.display !== 'none';
+    });
+  }
+  defaultFocus() {
+    const st = this.state, q = sel => document.querySelector(sel);
+    const order = st.panel ? ['.room .panel button.sw', '.room .panel button'] :
+      st.screen === 'title' ? ['.bigbtn.start'] :
+      st.screen === 'choose' ? ['.card.on', '.card'] :
+      st.view === 'add' ? ['.shutter', '.orbhit'] :
+      st.view === 'fridge' ? ['.ctxmenu .fact', '[data-tid="' + (this.lastTid || '') + '"]', 'button.ftile'] : ['.nav.on'];
+    for (const o of order) { const el = q(o); if (el) return el; }
+    return this.navItems()[0] || null;
+  }
+  moveFocus(dir) {
+    const items = this.navItems(), cur = document.activeElement;
+    if (!items.includes(cur)) { const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); return; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = Infinity;
+    for (const el of items) {
+      if (el === cur) continue;
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const dx = x - ax, dy = y - ay;
+      let main, side;
+      if (dir === 'left') { if (r.right > a.left + 2 && dx > -4) continue; main = -dx; side = Math.abs(dy); }
+      else if (dir === 'right') { if (r.left < a.right - 2 && dx < 4) continue; main = dx; side = Math.abs(dy); }
+      else if (dir === 'up') { if (r.bottom > a.top + 2 && dy > -4) continue; main = -dy; side = Math.abs(dx); }
+      else { if (r.top < a.bottom - 2 && dy < 4) continue; main = dy; side = Math.abs(dx); }
+      if (main <= 0) continue;
+      const score = main + side * 2.2;
+      if (score < bs) { bs = score; best = el; }
+    }
+    if (best) { best.focus({ preventScroll: true }); try { best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+  }
+  goBack() {
+    const st = this.state;
+    if (st.panel) { this.setState({ panel: null }); return; }
+    if (st.selId) { this.setState({ selId: null }); return; }
+    if (st.screen === 'home' && (st.view === 'add' || st.view === 'fridge')) { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.stopCam(); this.setState({ view: 'room', vstate: 'idle', scan: 'idle' }); return; }
+    if (st.screen === 'choose' && !st.hatching) { this.setState({ screen: 'title' }); return; }
+  }
+  talk() {
+    const st = this.state;
+    if (st.screen !== 'home') return;
+    if (st.view === 'add') {
+      if (st.addMode === 'scan') { if (st.scan === 'done') this.rescan(); else this.shoot(); }
+      else this.toggleMic();
+      return;
+    }
+    this.stopCam();
+    this.setState({ view: 'add', addMode: 'voice', panel: null, selId: null, scan: 'idle' }, () => this.toggleMic());
+  }
+  confirmDraft(cur) {
+    const st = this.state;
+    if (!cur || !cur.classList || !(cur.classList.contains('orbhit') || cur.classList.contains('shutter'))) return false;
+    if (st.screen !== 'home' || st.view !== 'add' || st.panel) return false;
+    if (st.addMode !== 'scan' && st.vstate === 'listening' && st.transcript && st.transcript.trim()) { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ vstate: 'review' }, () => { if (this.draftOf(this.state).name) this.addItem(); else this.toReview(); }); return true; }
+    const ready = st.addMode === 'scan' ? st.scan === 'done' : st.vstate === 'review';
+    if (!ready || !this.draftOf(st).name) return false;
+    this.addItem(); return true;
+  }
+  handleKey(e) {
+    const st = this.state, tag = (e.target && e.target.tagName) || '', typing = /INPUT|TEXTAREA|SELECT/.test(tag);
+    const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (dirs[e.key]) { if (typing && /TEXTAREA/.test(tag)) return; e.preventDefault(); this.kbd = true; this.moveFocus(dirs[e.key]); return; }
+    if (e.key === 'Escape' || (e.key === 'Backspace' && !typing)) { e.preventDefault(); this.kbd = true; this.goBack(); return; }
+    if (typing) return;
+    if (e.code === 'Space' || e.key === 'm' || e.key === 'M') { e.preventDefault(); this.kbd = true; this.talk(); return; }
+    if (e.key === 'Enter') {
+      this.kbd = true;
+      const cur = document.activeElement;
+      if (this.confirmDraft(cur)) { e.preventDefault(); return; }
+      if (!cur || cur === document.body || !this.navItems().includes(cur)) { e.preventDefault(); const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); }
+      return;
+    }
+    if (st.screen === 'home' && st.view === 'add' && !st.panel && /^[1-9]$/.test(e.key)) { if (st.addMode === 'scan') this.shoot(+e.key - 1); else this.listen(+e.key - 1); }
+  }
+  startCam() {
+    if (this.stream || this.camBusy || this.state.cam === 'denied') return;
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { this.setState({ cam: 'denied' }); return; }
+    this.camBusy = true;
+    md.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(st => {
+      this.camBusy = false;
+      const s = this.state;
+      if (!(s.screen === 'home' && s.view === 'add' && s.addMode === 'scan')) { st.getTracks().forEach(t => t.stop()); return; }
+      this.stream = st; this.attachCam(); this.setState({ cam: 'on' });
+    }).catch(() => { this.camBusy = false; this.setState({ cam: 'denied' }); });
+  }
+  stopCam() { if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } if (this.state.cam === 'on') this.setState({ cam: 'off' }); }
+  attachCam() { const v = this.videoEl; if (v && this.stream && v.srcObject !== this.stream) { v.srcObject = this.stream; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+  componentDidUpdate() {
+    const ns = this.state, ps = this.snap; this.snap = { panel: ns.panel, view: ns.view, screen: ns.screen };
+    if (ps && !ps.panel && ns.panel) this.opener = document.activeElement;
+    let back = null;
+    if (ps && ps.panel && !ns.panel && this.opener && this.opener.isConnected) back = this.opener;
+    else if (ps && ps.screen === 'home' && ns.screen === 'home' && (ps.view === 'add' || ps.view === 'fridge') && ns.view === 'room' && !(document.activeElement && document.activeElement.classList.contains('nav'))) back = document.querySelectorAll('.room nav .nav')[ps.view === 'add' ? 1 : 2];
+    if (ps && ns.screen === 'home' && ps.view !== ns.view && (ns.view === 'add' || ns.view === 'fridge') && this.kbd) { const fromNav = !!(document.activeElement && document.activeElement.classList.contains('nav')); cancelAnimationFrame(this.fR); this.fR = requestAnimationFrame(() => { const d = fromNav ? document.querySelector('.room nav .nav.on') : this.defaultFocus(); if (d) d.focus({ preventScroll: true }); }); this.camSync(); return; }
+    if (back && this.kbd) { const el = back; cancelAnimationFrame(this.fR); this.fR = requestAnimationFrame(() => { if (el.isConnected) el.focus({ preventScroll: true }); }); this.camSync(); return; }
+    if (this.kbd) { const a = document.activeElement; if (!a || a === document.body || !a.isConnected || !this.navItems().includes(a)) { cancelAnimationFrame(this.fR); this.fR = requestAnimationFrame(() => { const b = document.activeElement; if (!b || b === document.body || !this.navItems().includes(b)) { const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); } }); } }
+    this.camSync();
+  }
+  shoot(idx) {
+    const st = this.state;
+    if (st.scan === 'scanning') return;
+    clearTimeout(this.scT); clearTimeout(this.scT2);
+    const i = idx != null ? idx : st.scanIdx, sc = SCAN_SCRIPTS[((i % SCAN_SCRIPTS.length) + SCAN_SCRIPTS.length) % SCAN_SCRIPTS.length];
+    if (this.videoEl && this.stream) { try { this.videoEl.pause(); } catch (e) {} }
+    this.setState({ scan: 'scanning', snap: true, transcript: '', draft: {}, scanIdx: i + 1, scanMiss: false });
+    this.scT2 = setTimeout(() => this.setState({ snap: false }), 360);
+    this.scT = setTimeout(() => {
+      this.setState({ scan: 'done', transcript: sc[0], scanMiss: sc[1] });
+      const dr = this.draftOf(this.state);
+      this.speak(sc[1] ? 'Found ' + dr.name + '. I couldn\'t read a date, so I guessed one. You can say it instead.' : 'Got it. ' + (dr.brand ? dr.brand + ' ' : '') + dr.name + ', expires ' + dr.exp.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.');
+    }, 1300);
+  }
+  rescan() { if (this.videoEl && this.stream) { const p = this.videoEl.play(); if (p && p.catch) p.catch(() => {}); } this.setState({ scan: 'idle', transcript: '', draft: {}, scanMiss: false }); }
+  logEv(text) { this.setState(ss => ({ log: [{ text, t: Date.now() }, ...ss.log].slice(0, 5) })); }
+  froobieItem(st) {
+    const today = DAY0(), dd = it => Math.round((fromIso(it.exp) - today) / 864e5);
+    const mine = st.items.filter(it => it.who === 'froobie' && dd(it) >= 0 && dd(it) <= 3).sort((a, b) => fromIso(a.exp) - fromIso(b.exp));
+    return mine.find(it => dd(it) === 1) || mine[0] || null;
+  }
+  whoOf(st) { return st.who || ({ j: 'froobie', m: 'rosy', bird: 'frizzle' }[st.pet] || 'froobie'); }
+  cycleWho(d) {
+    const st = this.state;
+    if (st.vstate === 'listening') { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ vstate: st.transcript ? 'review' : 'idle' }); }
+    const i = ROOMIE_ORDER.indexOf(this.whoOf(st)), nx = ROOMIE_ORDER[(i + d + 3) % 3];
+    this.setState({ who: nx });
+    this.say(ROOMIES[nx].name + ' is logging');
+  }
+  draftOf(st) {
+    const p = parseGrocery(st.transcript || ''), d = st.draft || {};
+    const exp = d.exp ? fromIso(d.exp) : p.exp;
+    const bought = d.bought ? fromIso(d.bought) : DAY0();
+    return { p, icon: p.item ? p.item.icon : 'bag', name: d.name != null ? d.name : (p.item ? p.item.name : ''), brand: d.brand != null ? d.brand : p.brand, qty: d.qty != null ? d.qty : p.qty, exp, bought, estimated: !d.exp && p.estimated };
+  }
+  addItem() {
+    const st = this.state, dr = this.draftOf(st);
+    if (!dr.name || !dr.exp) { this.say('Say an item first'); return; }
+    clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec();
+    const id = 'i' + Date.now();
+    this.setState({ items: [{ id, who: this.whoOf(st), icon: dr.icon, name: dr.name, brand: dr.brand, qty: +dr.qty || 1, bought: iso(dr.bought), exp: iso(dr.exp) }, ...st.items], vstate: 'idle', transcript: '', draft: {}, editing: false, newId: id });
+    this.say('Added ' + dr.name);
+    this.logEv(ROOMIES[this.whoOf(st)].name + ' added ' + shortName(dr.name));
+    if (st.addMode === 'scan') this.rescan();
+    this.speak('Added ' + dr.name + ' to your groceries.');
+  }
+  renderVals() {
+    const s = this.state, n = s.now, fx = s.fx;
+    const dr = this.draftOf(s); if (dr.exp) dr.ex = expInfo(dr.exp);
+    const who = this.whoOf(s);
+    const go = {};
+    const names = { home: 'Home', add: 'Add groceries', fridge: 'Your fridge' };
+    const navOn = {}, navCur = {}, curNav = s.view === 'add' || s.view === 'fridge' ? s.view : 'home';
+    ['home', 'add', 'fridge'].forEach(k => { navOn[k] = curNav === k ? 'on' : ''; navCur[k] = curNav === k ? 'page' : 'false'; go[k] = () => { if (k !== 'add' && s.vstate === 'listening') { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); } if (k === 'fridge') { this.setState({ view: 'fridge', vstate: s.vstate === 'listening' ? (s.transcript ? 'review' : 'idle') : s.vstate }); return; } if (k === 'home') { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ view: 'room', vstate: s.vstate === 'listening' ? (s.transcript ? 'review' : 'idle') : s.vstate }); } else this.setState({ view: 'add' }); }; });
+    return {
+      day: n.toLocaleDateString('en-US', { weekday: 'long' }),
+      time: n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      temp: s.f ? '54°' : '12°',
+      toggleUnit: () => { this.setState({ f: !s.f }); this.say(s.f ? 'Showing °C' : 'Showing °F'); },
+      go, navOn, navCur,
+      wifiCls: s.wifi ? '' : 'off',
+      wifiLabel: s.wifi ? 'Wi-Fi connected' : 'Wi-Fi off',
+      openWifi: () => this.setState({ panel: s.panel === 'wifi' ? null : 'wifi' }),
+      toggleWifi: () => { this.setState({ wifi: !s.wifi }); this.say(s.wifi ? 'Wi-Fi off' : 'Connected to ' + s.net); },
+      wifiOpen: s.panel === 'wifi', setOpen: s.panel === 'settings', anyOpen: !!s.panel,
+      closePanel: () => this.setState({ panel: null }),
+      wifiOn: s.wifi, wifiOff: !s.wifi, wifiSw: s.wifi ? 'on' : '',
+      nets: [['Cozy Nest', 3, true], ['Leafy Lounge 5G', 3, true], ['Bellevue Library', 2, false], ['Neighbor Fox', 1, true]].map(([name, bars, lock]) => {
+        const cur = name === s.net;
+        return { name, cls: cur ? 'cur' : '', status: cur ? 'Connected' : '', b2: bars >= 2 ? 1 : 0.25, b3: bars >= 3 ? 1 : 0.25,
+          lockCls: lock ? '' : 'open', aria: name + (cur ? ', connected' : ', tap to join'),
+          pick: () => { if (!cur) { this.setState({ net: name }); this.say('Connected to ' + name); } } };
+      }),
+      toggles: [
+        ['anim', 'Pet animations', 'Breathing, Zs and sparkles'],
+        ['notes', 'Pop-up messages', 'Little notes when you tap things'],
+        ['night', 'Night mode', 'Dim the room lights'],
+        ['voice', 'AI voice replies', 'Reads each item back out loud'],
+      ].map(([k, label, sub]) => ({ label, sub, on: !!s[k], cls: s[k] ? 'on' : '', flip: () => this.setState({ [k]: !s[k] }) })),
+      isC: !s.f, s_f: s.f, cCls: s.f ? '' : 'on', fCls: s.f ? 'on' : '',
+      setC: () => this.setState({ f: false }), setF: () => this.setState({ f: true }),
+      night: s.night,
+      roomCls: 'room' + (s.anim ? '' : ' still'),
+      setCls: fx.set ? 'spin' : '',
+      openSettings: () => { this.fx('set', 700); this.setState({ panel: s.panel === 'settings' ? null : 'settings' }); },
+      jCls: (fx.j ? 'stir' : '') + (s.spawn === 'j' ? ' spawn' : ''),
+      tapJ: () => { this.fx('j', 750); const it = this.froobieItem(this.state); if (!it) { this.say('Froobie: all fresh!'); return; } const d = Math.round((fromIso(it.exp) - DAY0()) / 864e5), sn = shortName(it.name), line = 'Your ' + sn + ' ' + (isPl(sn) ? 'expire' : 'expires') + ' ' + (d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days'); this.say(line); const prev = this.state.who; this.state.who = 'froobie'; this.speak('Hi! ' + line + '.'); this.state.who = prev; },
+      mCls: (fx.m ? 'play' : '') + (s.spawn === 'm' ? ' spawn' : ''),
+      tapM: () => { this.fx('m', 950); this.say('Rosy is playing'); },
+      birdCls: (fx.b ? 'hop' : '') + (s.spawn === 'bird' ? ' spawn' : ''),
+      tapBird: () => { this.fx('b', 750); this.say('Frizzle is reading'); },
+      starCls: fx.s ? 'spin' : '',
+      tapStar: () => { this.fx('s', 850); const c = s.stars + 1; this.setState({ stars: c }); this.say(c === 1 ? '1 star collected' : c + ' stars collected'); },
+      fridgeCls: fx.f ? 'shake' : '',
+      tapFridge: () => { this.fx('f', 550); this.say('Your fridge'); },
+      toast: s.toast,
+      isAdd: s.screen === 'home' && s.view === 'add',
+      isScan: s.addMode === 'scan', isVoice: s.addMode === 'voice',
+      scanTabCls: s.addMode === 'scan' ? 'on' : '', voiceTabCls: s.addMode === 'voice' ? 'on' : '',
+      toScan: () => { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ addMode: 'scan', vstate: 'idle', transcript: '', draft: {}, scan: 'idle' }); },
+      toVoice: () => { this.stopCam(); this.setState({ addMode: 'voice', scan: 'idle', transcript: '', draft: {} }); },
+      camRef: el => { this.videoEl = el; if (el) this.attachCam(); },
+      noCam: s.cam !== 'on',
+      camCls: (s.scan === 'scanning' ? 'scanning' : s.scan === 'done' ? 'done' : '') + (s.snap ? ' snap' : ''),
+      scanDone: s.scan === 'done',
+      whoShort: ROOMIES[who].name,
+      camHint: s.scan === 'scanning' ? 'Reading label…' : s.scan === 'done' ? (s.scanMiss ? 'Item found, no date on label' : 'Item and date found') : (s.cam === 'on' ? 'Point at the barcode or date' : 'Camera preview · tap the shutter'),
+      chipBar: s.scan === 'done' ? 'ok' : 'wait', chipBarText: s.scan === 'done' ? (dr.brand ? dr.brand + ' ' : '') + shortName(dr.name || '') : 'Barcode',
+      chipDate: s.scan === 'done' ? (s.scanMiss ? 'miss' : 'ok') : 'wait', chipDateText: s.scan === 'done' ? (s.scanMiss ? 'Est. ' + (dr.exp ? dr.ex.date : '') : (dr.exp ? dr.ex.date : '')) : 'Expiry date',
+      shutCls: s.scan === 'scanning' ? 'busy' : '', shutLabel: s.scan === 'done' ? 'Scan again' : 'Scan item',
+      shoot: () => { if (s.scan === 'done') this.rescan(); else this.shoot(); },
+      needDate: s.scan === 'done' && s.scanMiss,
+      sayDate: () => { this.stopCam(); const keep = s.transcript; this.setState({ addMode: 'voice', scan: 'idle', transcript: keep + ',', vstate: 'review' }); this.say('Say the expiry date'); },
+      isFridge: s.screen === 'home' && s.view === 'fridge',
+      inRoom: s.screen === 'home' && s.view === 'room',
+      bubbles: (() => {
+        if (!(s.screen === 'home' && s.view === 'room') || s.spawn === 'j') return [];
+        const u = v => (v / 16.74) + 'cqw', cx = 676, bottom = 418, tx = 292;
+        const today = DAY0(), dd = it => Math.round((fromIso(it.exp) - today) / 864e5);
+        const pick = this.froobieItem(s);
+        if (!pick) return [];
+        const d = dd(pick), sn = shortName(pick.name), verb = isPl(sn) ? 'expire' : 'expires';
+        const when = d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days';
+        return [{ img: 'assets/food/' + pick.icon + '.png', head: d <= 1 ? 'Heads up!' : 'Psst!', msg: 'Your ' + sn + ' ' + verb, when, multi: false, count: '',
+          style: '--bc:' + ROOMIES.froobie.color + ';left:' + u(cx) + ';bottom:' + u(940 - bottom) + ';',
+          tail: '' }];
+      })(),
+      ...(() => {
+        const today = DAY0(), days = it => Math.round((fromIso(it.exp) - today) / 864e5);
+        const tot = s.items.length, wt = it => { const d = days(it); return d < 0 ? 0 : d <= 3 ? 0.45 : d <= 7 ? 0.8 : 1; }, pct = tot ? Math.round(s.items.reduce((a, it) => a + wt(it), 0) / tot * 100) : 100;
+        const col = pct >= 70 ? '#86b52a' : pct >= 40 ? '#f2b544' : '#e5482e';
+        const urg = [...s.items].filter(it => days(it) <= 3).sort((a, b) => fromIso(a.exp) - fromIso(b.exp));
+        return {
+          score: String(pct), grade: pct >= 85 ? 'Great' : pct >= 70 ? 'Good' : pct >= 50 ? 'Okay' : 'Needs love', gradeColor: col, freshPct: pct + '%', ringStyle: 'background:conic-gradient(' + col + ' ' + pct + '%, #f1e3c8 0)',
+          urgCls: urg.length ? 'hot' : '',
+          segs4: (() => { const c = [['Expired', '#d2412a', it => days(it) < 0], ['Soon', '#f08a3c', it => days(it) >= 0 && days(it) <= 3], ['This week', '#f2c94c', it => days(it) > 3 && days(it) <= 7], ['Fresh', '#86b52a', it => days(it) > 7]]; return c.map(([label, color, f]) => { const n = s.items.filter(f).length; return { label, color, n: String(n), style: 'background:' + color + ';flex:' + n + ' 1 0' + (n ? '' : ';display:none') }; }); })(),
+          eatFirst: urg.slice(0, 3).map(it => { const e = expInfo(fromIso(it.exp)), R = ROOMIES[it.who] || ROOMIES.froobie; return { who: R.name, whoColor: R.color, img: 'assets/food/' + it.icon + '.png', name: (n => n.charAt(0).toUpperCase() + n.slice(1))(shortName(it.name).replace(/^whole /, '')), left: (() => { const d = Math.round((fromIso(it.exp) - DAY0()) / 864e5); return d < 0 ? 'Expired' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d + ' days'; })(), expCls: (() => { const d = Math.round((fromIso(it.exp) - DAY0()) / 864e5); return d < 0 ? 't-exp' : d === 0 ? 't-today' : d === 1 ? 't-tmrw' : 't-soon'; })() }; }),
+          wAria: 'Fresh score ' + pct + ' out of 100, ' + urg.length + ' items need eating soon',
+        };
+      })(),
+      ...(() => {
+        const today = DAY0(), days = it => Math.round((fromIso(it.exp) - today) / 864e5);
+        const sorted = [...s.items].sort((a, b) => fromIso(a.exp) - fromIso(b.exp));
+        const urgent = sorted.filter(it => days(it) <= 3);
+        const rm = (it, kind) => { this.setState(ss => ({ items: ss.items.filter(x => x.id !== it.id), [kind]: ss[kind] + 1 })); this.say(kind === 'saved' ? 'Nice, ' + it.name + ' used in time' : it.name + ' tossed'); };
+        const alerts = urgent.map(it => { const d = days(it), e = expInfo(fromIso(it.exp)), R = ROOMIES[it.who] || ROOMIES.froobie; return {
+          name: it.name, img: 'assets/food/' + it.icon + '.png', whoName: R.name, whoColor: R.color,
+          msg: d < 0 ? 'expired ' + (-d === 1 ? 'yesterday' : -d + ' days ago') : d === 0 ? 'expires today' : d === 1 ? 'expires tomorrow' : 'expires in ' + d + ' days',
+          cls: d < 0 ? 't-exp' : d === 0 ? 't-today' : d === 1 ? 't-tmrw' : 't-soon', expDate: e.date, expLeft: d < 0 ? 'Expired' : e.left, expCls: d < 0 ? 't-exp' : d === 0 ? 't-today' : d === 1 ? 't-tmrw' : 't-soon',
+          used: () => rm(it, 'saved'), stCls: it.opened ? 'op' : 'se', stLabel: it.opened ? 'Opened' : 'Sealed',
+          open: () => { this.setState(ss => ({ items: ss.items.map(x => x.id === it.id ? { ...x, opened: !x.opened } : x) })); this.say(it.opened ? it.name + ' marked unopened' : it.name + ' marked opened'); },
+          nudge: () => { this.say('Reminder sent to ' + R.name); this.speak('Hey ' + R.name + ', your ' + it.name + (d < 0 ? ' expired.' : ' ' + (d === 0 ? 'expire today' : d === 1 ? 'expire tomorrow' : 'expire in ' + d + ' days') + '.')); } }; });
+        const shelfItems = sorted.filter(it => s.ff === 'all' || it.who === s.ff);
+        return {
+          alerts, alertCount: urgent.length, hasAlerts: urgent.length > 0, noAlerts: !urgent.length, alertPillCls: urgent.length ? '' : 'zero',
+          alertSub: urgent.length ? 'Eat these first, they expire within 3 days' : 'Everything is fresh',
+          weekCount: sorted.filter(it => days(it) >= 0 && days(it) <= 7).length, sealedCount: s.items.filter(it => !it.opened).length, openedCount: s.items.filter(it => it.opened).length,
+          filters: [['all', 'All', '#c98a4b'], ...ROOMIE_ORDER.map(k => [k, ROOMIES[k].name, ROOMIES[k].color])].map(([k, label, color]) => ({ label, color, on: s.ff === k, cls: s.ff === k ? 'on' : '', pick: () => this.setState({ ff: k }) })),
+          shelf: shelfItems.map(it => { const d = days(it), e = expInfo(fromIso(it.exp)), R = ROOMIES[it.who] || ROOMIES.froobie; return { id: it.id, on: s.selId === it.id, pick: ev => { const t = ev && ev.currentTarget; this.lastTid = it.id; if (s.selId === it.id) { this.setState({ selId: null }); return; } let pos = null; if (t && t.parentElement) { const g = t.parentElement, mw = t.offsetWidth, gap = 8, lastCol = t.offsetLeft + t.offsetWidth * 1.5 > g.clientWidth; const L = lastCol ? t.offsetLeft - mw - gap : t.offsetLeft + t.offsetWidth + gap; pos = { L, T: t.offsetTop, W: mw, H: t.offsetHeight }; } this.setState({ selId: it.id, menuPos: pos }); }, name: it.name, img: 'assets/food/' + it.icon + '.png', whoColor: R.color, expLeft: e.left, expCls: e.cls, cls: (d <= 1 ? 'red' : '') + (d < 0 ? ' dead' : '') + (s.selId === it.id ? ' sel' : ''), title: it.name + ' · ' + R.name + ' · ' + e.date }; }),
+          shelfEmpty: !shelfItems.length,
+          hasSel: !!s.items.find(x => x.id === s.selId),
+          menuStyle: s.menuPos ? 'left:' + s.menuPos.L + 'px;top:' + s.menuPos.T + 'px;width:' + s.menuPos.W + 'px;height:' + s.menuPos.H + 'px;' : 'right:0;top:0;',
+          sel: (() => { const it = s.items.find(x => x.id === s.selId); if (!it) return {}; const R = ROOMIES[it.who] || ROOMIES.froobie, sn = shortName(it.name), e = expInfo(fromIso(it.exp));
+            return { short: it.name, img: 'assets/food/' + it.icon + '.png', name: it.name, whoName: R.name, whoColor: R.color,
+              meta: (it.qty > 1 ? it.qty + ' left · ' : '') + (it.opened ? 'Opened' : 'Sealed') + ' · ' + e.date,
+              ateLabel: it.qty > 1 ? 'Ate one' : 'Ate it', openLabel: it.opened ? 'Mark sealed' : 'Opened',
+              ate: () => { this.setState(ss => ({ items: it.qty > 1 ? ss.items.map(x => x.id === it.id ? { ...x, qty: x.qty - 1, opened: true } : x) : ss.items.filter(x => x.id !== it.id), saved: ss.saved + 1, selId: it.qty > 1 ? ss.selId : null })); this.logEv(R.name + (it.qty > 1 ? ' ate one ' : ' finished the ') + sn); this.say(it.qty > 1 ? sn + ': ' + (it.qty - 1) + ' left' : sn + ' finished'); },
+              open: () => { this.setState(ss => ({ items: ss.items.map(x => x.id === it.id ? { ...x, opened: !x.opened } : x) })); this.logEv(R.name + (it.opened ? ' resealed ' : ' opened ') + sn); },
+              toss: () => { this.setState(ss => ({ items: ss.items.filter(x => x.id !== it.id), tossed: ss.tossed + 1, selId: null })); this.logEv(R.name + ' tossed ' + sn); this.say(sn + ' tossed'); },
+              close: () => this.setState({ selId: null }) }; })(),
+          feedText: s.log.length ? (() => { const L = s.log[0], m = Math.floor((s.now - L.t) / 60000); return L.text + ' · ' + (m < 1 ? 'just now' : m + ' min ago'); })() : 'Select an item to mark it eaten or tossed',
+
+        };
+      })(),
+      who_froobie: who === 'froobie', who_rosy: who === 'rosy', who_frizzle: who === 'frizzle',
+      whoColor: ROOMIES[who].color, whoLine: ROOMIES[who].name + ' is logging',
+      prevWho: () => this.cycleWho(-1), nextWho: () => this.cycleWho(1),
+      items: s.items.map(it => { const e = expInfo(fromIso(it.exp)); const R = ROOMIES[it.who] || ROOMIES.froobie; return { ...it, whoName: R.name, whoColor: R.color, img: 'assets/food/' + it.icon + '.png', cls: it.id === s.newId ? 'new' : '', meta: [it.brand, it.qty > 1 ? '×' + it.qty : ''].filter(Boolean).join(' · ') || 'No brand', expDate: e.date, expLeft: e.left, expCls: e.cls, removeLabel: 'Remove ' + it.name, remove: () => this.setState(ss => ({ items: ss.items.filter(x => x.id !== it.id) })) }; }),
+      itemCount: s.items.length, listEmpty: !s.items.length,
+      listSub: (() => { const soon = s.items.filter(it => (fromIso(it.exp) - DAY0()) / 864e5 <= 3).length; return soon ? soon + ' expiring in the next 3 days' : 'Everything is fresh'; })(),
+      isListening: s.vstate === 'listening', orbCls: s.vstate === 'listening' ? 'on' : '',
+      liveCls: s.addMode === 'scan' ? (s.cam === 'on' ? 'rev' : '') : s.vstate === 'listening' ? 'on' : s.vstate === 'review' ? 'rev' : '',
+      liveText: s.addMode === 'scan' ? (s.cam === 'on' ? 'Camera on' : 'Camera off') : s.vstate === 'listening' ? (s.src === 'mic' ? 'Listening · mic' : 'Listening') : s.vstate === 'review' ? 'Ready to add' : 'Mic off',
+      micLabel: s.vstate === 'listening' ? 'Stop listening' : 'Start voice log',
+      toggleMic: () => this.toggleMic(),
+      hint: s.vstate === 'listening' ? (s.src === 'mic' ? 'I’m listening. Say the item and when it expires' : 'Say the item and when it expires') : s.vstate === 'review' ? 'Check the details, fix anything, then add' : 'Tap the mic and tell me what you bought',
+      transcript: s.transcript, editing: s.editing, notEditing: !s.editing, noTranscript: !s.transcript && s.vstate !== 'listening',
+      editLabel: s.editing ? 'Done' : 'Edit', tboxCls: s.vstate === 'listening' ? 'on' : '',
+      toggleEdit: () => { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ editing: !s.editing, vstate: s.vstate === 'listening' ? 'review' : (s.editing ? (s.transcript ? 'review' : 'idle') : s.vstate) }); },
+      onType: e => this.setState({ transcript: e.target.value, vstate: e.target.value ? 'review' : 'idle', draft: {} }),
+      segs: dr.p.segs,
+      d: {
+        img: 'assets/food/' + dr.icon + '.png', bought: iso(dr.bought), name: dr.name, brand: dr.brand, qty: String(dr.qty), exp: dr.exp ? iso(dr.exp) : '',
+        estNote: dr.estimated ? '(est.)' : '', expLeft: dr.exp ? dr.ex.left + ' left' : 'No date yet', expCls: dr.exp ? dr.ex.cls : '',
+        setName: e => this.setState(ss => ({ draft: { ...ss.draft, name: e.target.value } })),
+        setBrand: e => this.setState(ss => ({ draft: { ...ss.draft, brand: e.target.value } })),
+        setQty: e => this.setState(ss => ({ draft: { ...ss.draft, qty: e.target.value } })),
+        setBought: e => this.setState(ss => ({ draft: { ...ss.draft, bought: e.target.value } })),
+        setExp: e => this.setState(ss => ({ draft: { ...ss.draft, exp: e.target.value } })),
+      },
+      dCls: dr.name ? 'ready' : 'empty', addCls: dr.name ? '' : 'off', cantAdd: !dr.name, hasDraft: !!dr.name,
+      addItem: () => this.addItem(),
+      clearDraft: () => { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ vstate: 'idle', transcript: '', draft: {}, editing: false }); },
+      isTitle: s.screen === 'title', isChoose: s.screen === 'choose', isHome: s.screen === 'home',
+      startGame: () => this.setState({ screen: 'choose', sel: null, panel: null, hatching: false }),
+      resumeGame: () => { this.setState({ screen: 'home', spawn: null, panel: null }); this.say('Welcome back!'); },
+      muted: s.muted, muteCls: s.muted ? 'muted' : '', muteLabel: s.muted ? 'Sound off. Turn on' : 'Sound on. Mute',
+      toggleMute: () => this.setState({ muted: !s.muted }),
+      tailL: (s.screen === 'title' ? 253 : 397) / 16.74 + 'cqw',
+      cards: Object.fromEntries(['froobie', 'rosy', 'frizzle'].map(k => [k, {
+        on: s.sel === k, cls: s.sel === k ? 'on' : (s.sel ? 'dim' : ''),
+        pick: () => { if (!s.hatching) { this.setState({ sel: k }); this.say({ froobie: 'Froobie picked!', rosy: 'Rosy picked!', frizzle: 'Frizzle picked!' }[k]); } } }])),
+      noSel: !s.sel, hatchCls: s.sel ? '' : 'off', chooseCls: s.hatching ? 'hatching' : '',
+      hatch: () => {
+        if (!s.sel) { this.say('Pick an egg first'); return; }
+        if (s.hatching) return;
+        const pet = { froobie: 'j', rosy: 'm', frizzle: 'bird' }[s.sel], name = { froobie: 'Froobie', rosy: 'Rosy', frizzle: 'Frizzle' }[s.sel];
+        this.setState({ hatching: true });
+        clearTimeout(this.hT); clearTimeout(this.sT);
+        this.hT = setTimeout(() => {
+          this.setState({ screen: 'home', pet, spawn: pet, hatching: false });
+          this.say(name + ' has arrived!');
+          this.sT = setTimeout(() => this.setState({ spawn: null }), 1900);
+        }, 950);
+      },
+      showJ: true, showM: true, showB: true,
+      resetDemo: () => { clearTimeout(this.hT); clearTimeout(this.sT); clearTimeout(this.tt); clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ ...Component.INIT, fx: {}, items: SEED_ITEMS() }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

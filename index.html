@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Shelf Simulator</title>
+<meta name="claude:search" content="An interactive 3D simulator of the Top Shelf handheld, a tan device with leaf ears, a D-pad, confirm, back and talk keys, and a phone screen running the cozy pet fridge app. Press the device's buttons with a mouse, finger or keyboard to play through the app, rotate the device, or switch to tapping the screen directly. Like a game console emulator or product configurator.">
+<style>
+/* VOICE: playful product demo, warm and tactile
+   IDEA: a studio turntable where the real prototype sits under soft light
+   PICTURE: the 3D device itself, large, with the live app in its screen
+   COLOUR+TYPE: oat and sage studio backdrop, ink brown text; Nunito
+   LAYOUT: device fills the stage; slim title top-left, controls bar at the bottom */
+:root{color-scheme:light dark;--bg1:light-dark(#f6ead3,#1d1914);--bg2:light-dark(#dfe7c9,#14170f);--ink:light-dark(#3d2814,#f3e6cf);--soft:light-dark(#8a6a4c,#bda78b);--chip:light-dark(#fffaf0,#2a241d);--line:light-dark(#e2c9a3,#4a3d2e);--green:#74b51c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body.plain{background:#fff}
+.sw{display:inline-flex;align-items:center;gap:10px}
+.sw .track{position:relative;width:42px;height:24px;border-radius:999px;background:#d9cbb2;transition:background .18s}
+.sw .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.3);transition:transform .18s}
+.sw[aria-checked=true] .track{background:#74b51c}
+.sw[aria-checked=true] .knob{transform:translateX(18px)}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;background:#e9dcc2 url(bg.jpg) center/cover no-repeat;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.stage{position:fixed;inset:0}
+#gl,#css{position:absolute;inset:0;width:100%;height:100%}
+#css{pointer-events:none}
+#css .screen{pointer-events:none;border-radius:103px;overflow:hidden;background:#faead4}
+body.touch #css .screen{pointer-events:auto}
+#css iframe{position:relative;display:block;width:1232px;height:692px;margin:13px 20px;border:0;border-radius:40px}
+.top{position:fixed;left:max(16px,2.5vw);top:max(14px,2vh);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;pointer-events:none;background:var(--chip);border:2px solid var(--line);border-radius:18px;padding:8px 16px;box-shadow:0 6px 20px rgba(80,50,20,.14)}
+.top h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.05;font-weight:900}
+.top span{font-weight:800;color:var(--soft);font-size:15px}
+.load{position:fixed;inset:0;display:grid;place-items:center;font-weight:900;font-size:18px;color:var(--soft);pointer-events:none;transition:opacity .4s}
+.load.done{opacity:0}
+.tip{position:fixed;pointer-events:none;background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px;opacity:0;transform:translate(-50%,-140%);transition:opacity .12s;white-space:nowrap}
+.tip.on{opacity:1}
+</style>
+<div class="stage"><div id="css"></div><canvas id="gl"></canvas></div>
+<div class="top"><h1>Top Shelf</h1><span>Prototype simulator</span></div>
+<div class="load" id="load">Loading the device… 0%</div>
+<div class="tip" id="tip"></div>
+
+<style>
+.bar{position:fixed;left:50%;bottom:max(14px,2vh);transform:translateX(-50%);display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--chip);border:2px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 6px 20px rgba(80,50,20,.14);width:max-content;max-width:calc(100vw - 24px)}
+.seg{display:inline-flex;background:light-dark(#efe2cb,#3a3127);border-radius:999px;padding:3px}
+.seg button,.btn{font:inherit;font-weight:900;font-size:15px;color:var(--ink);background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--chip);box-shadow:0 2px 0 rgba(120,80,40,.18)}
+.btn{border:2px solid var(--line)}
+.btn:hover,.seg button:hover{color:light-dark(#6a8f12,#b8dc6a)}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.keys{font-weight:800;font-size:14px;color:var(--soft);padding:0 8px}
+.keys b{color:var(--ink);font-weight:900}
+@media (max-width:640px){.keys{display:none}.seg button,.btn{padding:8px 12px;font-size:14px}}
+</style>
+<div class="bar" role="toolbar" aria-label="Simulator controls">
+  <span class="seg" role="group" aria-label="How to control the app">
+    <button type="button" id="mBtn" aria-pressed="true">Use buttons</button>
+    <button type="button" id="mTouch" aria-pressed="false">Tap screen</button>
+  </span>
+  <button type="button" class="btn" id="reset">Reset view</button>
+  <button type="button" class="btn sw" id="bgBtn" role="switch" aria-checked="true">Background <span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+  <span class="keys">Keyboard: <b>arrows</b> move · <b>Enter</b> select · <b>Esc</b> back · <b>Space</b> talk</span>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+{
+const $ = id => document.getElementById(id);
+const glc = $('gl'), cssEl = $('css'), loadEl = $('load'), tip = $('tip');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const css = new CSS3DRenderer(); cssEl.appendChild(css.domElement);
+
+const scene = new THREE.Scene(), cssScene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 10, 5000);
+scene.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7a5a, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-160, 260, 420); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffe2b8, 0.7); rim.position.set(260, -60, 200); scene.add(rim);
+const back = new THREE.DirectionalLight(0xdfe8ff, 0.4); back.position.set(0, 120, -300); scene.add(back);
+
+const C = (hex, o = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.62, metalness: 0, ...o });
+const MATS = {
+  Oat_Enamel: C(0xf0cf92, { roughness: 0.55 }), Pine_Shell: C(0x6e5c3a, { roughness: 0.7 }),
+  Sage_Leaf: C(0x6fa052), Garden_Leaf: C(0x4c8a3c),
+  Apricot: C(0xf2843a, { roughness: 0.45 }), Honey: C(0xf3b743, { roughness: 0.45 }), Meadow: C(0x5c9a48, { roughness: 0.45 }), Fern: C(0x6c9a6a, { roughness: 0.5 }),
+  Printed_Ink: C(0x2b1a0d, { roughness: 0.8 }), Screen_Graphite: C(0x141414, { roughness: 0.3 }), Home_Screen: C(0x080808, { roughness: 0.2 }),
+  Nickel_Silver: C(0xcfd0d4, { metalness: 0.9, roughness: 0.3 }), Black_Oxide_Steel: C(0x2a2a2a, { metalness: 0.7, roughness: 0.45 })
+};
+const KEYMAP = { Key_Up: ['ArrowUp', 'Up'], Key_Down: ['ArrowDown', 'Down'], Key_Left: ['ArrowLeft', 'Left'], Key_Right: ['ArrowRight', 'Right'], Key_Confirm: ['Enter', 'Confirm'], Key_Back: ['Escape', 'Back'], Key_Talk: [' ', 'Talk'] };
+const BYKEY = { ArrowUp: 'Key_Up', ArrowDown: 'Key_Down', ArrowLeft: 'Key_Left', ArrowRight: 'Key_Right', Enter: 'Key_Confirm', Escape: 'Key_Back', Backspace: 'Key_Back', ' ': 'Key_Talk', m: 'Key_Talk', M: 'Key_Talk' };
+const keys = {}, device = new THREE.Group(); scene.add(device);
+let shell = [];
+window.__sim = { keys, camera, THREE };
+
+// screen: live app in the window (126.4 x 71 mm cutout, centre 0,28; app 123.2 x 69.2 mm behind a thin black glass border)
+const scr = document.createElement('div'); scr.className = 'screen'; scr.style.width = '1272px'; scr.style.height = '718px';
+const ifr = document.createElement('iframe'); ifr.src = 'app/index.html'; ifr.title = 'Top Shelf app'; ifr.setAttribute('allow', 'microphone; camera; autoplay');
+scr.appendChild(ifr);
+const so = new CSS3DObject(scr); so.scale.setScalar(0.1); so.position.set(0, 28, 0.06); cssScene.add(so);
+// the app sits on the floor of the screen pocket (z = 0), 3.2 mm below the face. The WebGL canvas is on top;
+// this mesh punches a transparent window in it so the page behind shows through, and the pocket walls cover its edges.
+const SW = 127.2, SH = 71.8;
+const hole = (() => {
+  const w = SW, h = SH, r = 10.3, x = -w / 2, y = -h / 2, sh = new THREE.Shape();
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); sh.lineTo(x + w, y + h - r); sh.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  sh.lineTo(x + r, y + h); sh.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); sh.lineTo(x, y + r); sh.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, transparent: false, blending: THREE.NoBlending, toneMapped: false }));
+  m.position.set(0, 28, 0.06); return m;
+})();
+const SCREEN_Y = 28;
+
+function fit() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); css.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const vf = THREE.MathUtils.degToRad(camera.fov), need = Math.max(222 / 2 / Math.tan(vf / 2), 186 / camera.aspect / 2 / Math.tan(vf / 2));
+  home.dist = need;
+}
+const home = { dist: 520 };
+const controls = new OrbitControls(camera, glc);
+controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minAzimuthAngle = -0.65; controls.maxAzimuthAngle = 0.65; controls.minPolarAngle = Math.PI / 2 - 0.55; controls.maxPolarAngle = Math.PI / 2 + 0.45;
+controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.6;
+function resetView(smooth) {
+  const ty = 0; controls.target.set(0, ty, 0);
+  const az = innerWidth < 640 ? -0.2 : -0.36, el = 0.1, d = home.dist * 0.98;
+  const goal = new THREE.Vector3(Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
+  controls.minDistance = home.dist * 0.55; controls.maxDistance = home.dist * 1.5;
+  if (!smooth) { camera.position.copy(goal); controls.update(); return; }
+  const from = camera.position.clone(), t0 = performance.now();
+  (function step(t) { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); camera.position.lerpVectors(from, goal, e); controls.update(); if (k < 1) requestAnimationFrame(step); })(t0);
+}
+addEventListener('resize', () => { fit(); });
+fit(); resetView(false);
+
+// load model with progress
+(async () => {
+  try {
+    const res = await fetch('model.obj'); const total = +res.headers.get('Content-Length') || 1441978;
+    const rd = res.body.getReader(); const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loadEl.textContent = 'Loading the device… ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+    const text = new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+    const obj = new OBJLoader().parse(text);
+    obj.traverse(m => {
+      if (!m.isMesh) return;
+      m.material = Array.isArray(m.material) ? m.material.map(x => MATS[x.name] || C(0xcccccc)) : (MATS[m.material.name] || C(0xcccccc));
+      if (/^iPhone/.test(m.name)) m.visible = false;
+      if (KEYMAP[m.name]) { keys[m.name] = { mesh: m, z: 0, goal: 0 }; m.userData.key = m.name; }
+    });
+    device.add(obj); device.add(hole);
+    obj.traverse(m => { if (m.isMesh && m.visible) shell.push(m); });
+    loadEl.classList.add('done');
+  } catch (e) { loadEl.textContent = 'The 3D model could not load. Refresh to try again.'; }
+})();
+
+// audio tick
+let ac = null;
+function tick() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 520; g.gain.setValueAtTime(0.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.07); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.08); } catch (e) {} }
+
+function sendToApp(k) {
+  try { const w = ifr.contentWindow; if (w && w.__simKey) w.__simKey(k); } catch (e) {}
+}
+function pressKey(name, down) {
+  const k = keys[name]; if (!k) return;
+  k.goal = down ? -2.4 : 0;
+}
+function tapKey(name) { pressKey(name, true); setTimeout(() => pressKey(name, false), 140); }
+
+// pointer on keys
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function hitKey(e) {
+  const r = glc.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(Object.values(keys).map(k => k.mesh), false);
+  return hits.length ? hits[0].object.userData.key : null;
+}
+let held = null;
+// Tap screen mode: what is under the pointer, the app or the device?
+function overScreen(e) {
+  const r = glc.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(shell.concat([hole]), false)[0];
+  return h && h.object === hole ? h : null;
+}
+function tapApp(h) {
+  const p = hole.worldToLocal(h.point.clone()), x = (p.x + SW / 2) / SW * 1272 - 20, y = (SH / 2 - p.y) / SH * 718 - 13;
+  try {
+    const d = ifr.contentDocument, el = d && d.elementFromPoint(x, y); if (!el) return;
+    const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, view: ifr.contentWindow };
+    el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o));
+    if (el.focus) el.focus({ preventScroll: true }); el.click();
+  } catch (err) {}
+}
+const touchMode = () => document.body.classList.contains('touch');
+scr.addEventListener('pointerleave', () => { glc.style.pointerEvents = ''; });
+glc.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && touchMode() && !held && e.buttons === 0 && overScreen(e)) { glc.style.pointerEvents = 'none'; tip.classList.remove('on'); } }, true);
+glc.addEventListener('pointerdown', e => { if (!touchMode() || e.pointerType === 'mouse') return; const h = overScreen(e); if (h && !hitKey(e)) { e.preventDefault(); tapApp(h); } }, true);
+glc.addEventListener('pointerdown', e => {
+  const n = hitKey(e); if (!n) return;
+  e.preventDefault();
+  held = n; controls.enabled = false; pressKey(n, true); tick(); sendToApp(KEYMAP[n][0]);
+  glc.setPointerCapture(e.pointerId);
+});
+const release = () => { if (held) { pressKey(held, false); held = null; controls.enabled = true; } };
+glc.addEventListener('pointerup', release); glc.addEventListener('pointercancel', release);
+glc.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || held) { tip.classList.remove('on'); return; }
+  const n = hitKey(e); glc.style.cursor = n ? 'pointer' : 'grab';
+  if (n) { tip.textContent = KEYMAP[n][1]; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.add('on'); } else tip.classList.remove('on');
+});
+glc.addEventListener('pointerleave', () => tip.classList.remove('on'));
+
+// physical keyboard on the page
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('.bar')) { if (e.key === 'Enter' || e.key === ' ') return; }
+  const n = BYKEY[e.key]; if (!n) return;
+  e.preventDefault(); if (e.repeat) return;
+  pressKey(n, true); tick(); sendToApp(KEYMAP[n][0]);
+});
+addEventListener('keyup', e => { const n = BYKEY[e.key]; if (n) pressKey(n, false); });
+// keys pressed while the app itself has focus (Tap screen mode)
+addEventListener('message', e => { const n = e.data && BYKEY[e.data.topshelfKey]; if (n) tapKey(n); });
+
+// modes
+const mB = $('mBtn'), mT = $('mTouch');
+function setMode(touch) { glc.style.pointerEvents = ''; document.body.classList.toggle('touch', touch); try { ifr.contentWindow.__simMode && ifr.contentWindow.__simMode(!touch); } catch (e) {} mB.setAttribute('aria-pressed', String(!touch)); mT.setAttribute('aria-pressed', String(touch)); }
+ifr.addEventListener('load', () => setMode(document.body.classList.contains('touch')));
+mB.addEventListener('click', () => setMode(false)); mT.addEventListener('click', () => setMode(true));
+$('reset').addEventListener('click', () => resetView(true));
+const bgBtn = $('bgBtn');
+bgBtn.addEventListener('click', () => { const off = document.body.classList.toggle('plain'); bgBtn.setAttribute('aria-checked', String(!off)); });
+
+// loop
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  for (const k of Object.values(keys)) { k.z += (k.goal - k.z) * 0.45; k.mesh.position.z = k.z; }
+  controls.update();
+  renderer.render(scene, camera); css.render(cssScene, camera);
+});
+}
+</script>
+</body>
+</html>
