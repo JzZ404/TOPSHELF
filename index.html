@@ -82,6 +82,7 @@ const glc = $('gl'), cssEl = $('css'), loadEl = $('load'), tip = $('tip');
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const css = new CSS3DRenderer(); cssEl.appendChild(css.domElement);
 
@@ -89,6 +90,22 @@ const scene = new THREE.Scene(), cssScene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 10, 5000);
 scene.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7a5a, 1.6));
 const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-160, 260, 420); scene.add(key);
+// shadow caster: soft top-down light so the device casts onto the surface it stands on
+const sun = new THREE.DirectionalLight(0xfff1dc, 0.35); sun.position.set(-90, 320, 150); sun.target.position.set(0, -71, -10); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 8; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 160, bottom: -160, near: 50, far: 700 }); sun.shadow.camera.updateProjectionMatrix();
+// the surface: only the shadows render, so it works over the kitchen photo and over plain white
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.ShadowMaterial({ color: 0x3a2a18, opacity: 0.36 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -71.05; floor.receiveShadow = true; scene.add(floor);
+// soft contact shadow right where the base meets the surface
+const contact = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 64, 0, 128, 64, 128); gr.addColorStop(0, 'rgba(40,26,12,0.7)'); gr.addColorStop(0.45, 'rgba(40,26,12,0.36)'); gr.addColorStop(1, 'rgba(40,26,12,0)');
+  g.save(); g.scale(1, 0.5); g.translate(0, 64); g.restore(); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(200, 64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, -70.95, -9); m.renderOrder = -1; return m;
+})();
+scene.add(contact);
 const rim = new THREE.DirectionalLight(0xffe2b8, 0.7); rim.position.set(260, -60, 200); scene.add(rim);
 const back = new THREE.DirectionalLight(0xdfe8ff, 0.4); back.position.set(0, 120, -300); scene.add(back);
 
@@ -161,7 +178,7 @@ fit(); resetView(false);
       if (KEYMAP[m.name]) { keys[m.name] = { mesh: m, z: 0, goal: 0 }; m.userData.key = m.name; }
     });
     device.add(obj); device.add(hole);
-    obj.traverse(m => { if (m.isMesh && m.visible) shell.push(m); });
+    obj.traverse(m => { if (m.isMesh && m.visible) { shell.push(m); m.castShadow = true; } });
     loadEl.classList.add('done');
   } catch (e) { loadEl.textContent = 'The 3D model could not load. Refresh to try again.'; }
 })();
