@@ -1195,6 +1195,7 @@ class Component extends DCLogic {
     return this.navItems()[0] || null;
   }
   moveFocus(dir) {
+    this.talkArmed = false;
     const items = this.navItems(), cur = document.activeElement;
     if (!items.includes(cur)) { const d = this.defaultFocus(); if (d) d.focus({ preventScroll: true }); return; }
     const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
@@ -1224,18 +1225,18 @@ class Component extends DCLogic {
   talk() {
     const st = this.state;
     if (st.screen !== 'home') return;
-    if (st.view === 'add') {
-      if (st.addMode === 'scan') { if (st.scan === 'done') this.rescan(); else this.shoot(); }
-      else this.toggleMic();
-      return;
-    }
+    // Talk always means voice: from any page or the camera tab it opens Voice and starts recording; pressed again it stops
+    this.talkArmed = true;
+    const focusOrb = () => { if (this.kbd) requestAnimationFrame(() => { const o = document.querySelector('.room .orbhit'); if (o) o.focus({ preventScroll: true }); }); };
+    if (st.view === 'add' && st.addMode === 'voice') { this.toggleMic(); focusOrb(); return; }
     this.stopCam();
-    this.setState({ view: 'add', addMode: 'voice', panel: null, selId: null, scan: 'idle' }, () => this.toggleMic());
+    this.setState({ view: 'add', addMode: 'voice', panel: null, selId: null, scan: 'idle', transcript: '', draft: {}, vstate: 'idle' }, () => { this.toggleMic(); focusOrb(); });
   }
   confirmDraft(cur) {
     const st = this.state;
-    if (!cur || !cur.classList || !(cur.classList.contains('orbhit') || cur.classList.contains('shutter'))) return false;
     if (st.screen !== 'home' || st.view !== 'add' || st.panel) return false;
+    const onCapture = cur && cur.classList && (cur.classList.contains('orbhit') || cur.classList.contains('shutter'));
+    if (!onCapture && !(this.talkArmed && st.addMode === 'voice')) return false;
     if (st.addMode !== 'scan' && st.vstate === 'listening' && st.transcript && st.transcript.trim()) { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ vstate: 'review' }, () => { if (this.draftOf(this.state).name) this.addItem(); else this.toReview(); }); return true; }
     const ready = st.addMode === 'scan' ? st.scan === 'done' : st.vstate === 'review';
     if (!ready || !this.draftOf(st).name) return false;
@@ -1318,6 +1319,7 @@ class Component extends DCLogic {
     return { p, icon: p.item ? p.item.icon : 'bag', name: d.name != null ? d.name : (p.item ? p.item.name : ''), brand: d.brand != null ? d.brand : p.brand, qty: d.qty != null ? d.qty : p.qty, exp, bought, estimated: !d.exp && p.estimated };
   }
   addItem() {
+    this.talkArmed = false;
     const st = this.state, dr = this.draftOf(st);
     if (!dr.name || !dr.exp) { this.say('Say an item first'); return; }
     clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec();
@@ -1382,7 +1384,7 @@ class Component extends DCLogic {
       isScan: s.addMode === 'scan', isVoice: s.addMode === 'voice',
       scanTabCls: s.addMode === 'scan' ? 'on' : '', voiceTabCls: s.addMode === 'voice' ? 'on' : '',
       toScan: () => { clearInterval(this.vT); clearTimeout(this.vT2); this.stopRec(); this.setState({ addMode: 'scan', vstate: 'idle', transcript: '', draft: {}, scan: 'idle' }); },
-      toVoice: () => { this.stopCam(); this.setState({ addMode: 'voice', scan: 'idle', transcript: '', draft: {} }); },
+      toVoice: () => { const was = this.state.addMode; this.stopCam(); this.setState({ addMode: 'voice', scan: 'idle', transcript: '', draft: {}, vstate: 'idle' }, () => { if (was === 'scan') this.toggleMic(); }); },
       camRef: el => { this.videoEl = el; if (el) this.attachCam(); },
       noCam: s.cam !== 'on',
       camCls: (s.scan === 'scanning' ? 'scanning' : s.scan === 'done' ? 'done' : '') + (s.snap ? ' snap' : ''),
