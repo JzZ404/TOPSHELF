@@ -41,11 +41,22 @@ body.touch #css .screen{pointer-events:auto}
 .load.done{opacity:0}
 .tip{position:fixed;pointer-events:none;background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px;opacity:0;transform:translate(-50%,-140%);transition:opacity .12s;white-space:nowrap}
 .tip.on{opacity:1}
+.zoom{position:fixed;right:max(14px,2vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--chip);border:2px solid var(--line);border-radius:22px;padding:8px 6px;box-shadow:0 6px 20px rgba(80,50,20,.14);z-index:5}
+.zoom button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-family:inherit;font-size:24px;font-weight:900;line-height:1;color:#4a3420;cursor:pointer;display:grid;place-items:center;padding:0}
+.zoom button:hover{background:rgba(116,181,28,.16)}
+.zoom button:focus-visible,.zoom input:focus-visible{outline:3px solid #74b51c;outline-offset:2px}
+.zoom input{writing-mode:vertical-lr;direction:rtl;width:22px;height:min(180px,28vh);margin:0;accent-color:#74b51c;cursor:pointer}
+@media (max-width:640px){.zoom{right:8px;padding:6px 4px}.zoom input{height:min(140px,22vh)}}
 </style>
 <div class="stage"><div id="css"></div><canvas id="gl"></canvas></div>
 <div class="top"><h1>Top Shelf</h1><span>Prototype simulator</span></div>
 <div class="load" id="load">Loading the device… 0%</div>
 <div class="tip" id="tip"></div>
+<div class="zoom" role="group" aria-label="Zoom">
+  <button type="button" id="zIn" aria-label="Zoom in">+</button>
+  <input type="range" id="zSl" min="0" max="100" step="1" value="50" aria-label="Zoom level">
+  <button type="button" id="zOut" aria-label="Zoom out">&minus;</button>
+</div>
 
 <style>
 .bar{position:fixed;left:50%;bottom:max(14px,2vh);transform:translateX(-50%);display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--chip);border:2px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 6px 20px rgba(80,50,20,.14);width:max-content;max-width:calc(100vw - 24px)}
@@ -151,11 +162,26 @@ const controls = new OrbitControls(camera, glc);
 controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minAzimuthAngle = -0.65; controls.maxAzimuthAngle = 0.65; controls.minPolarAngle = Math.PI / 2 - 0.55; controls.maxPolarAngle = Math.PI / 2 + 0.45;
 controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.6;
+// zoom scale on the right: top = closer
+const zSl = $('zSl');
+const zDist = v => controls.maxDistance * Math.pow(controls.minDistance / controls.maxDistance, v / 100);
+const zVal = d => 100 * Math.log(d / controls.maxDistance) / Math.log(controls.minDistance / controls.maxDistance);
+let zDrag = false;
+function setZoom(v) {
+  v = Math.max(0, Math.min(100, v));
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, zDist(v)); controls.update(); zSl.value = v;
+}
+function syncZoom() { if (zDrag || document.activeElement === zSl) return; const v = Math.round(zVal(camera.position.distanceTo(controls.target))); if (+zSl.value !== v) zSl.value = v; }
+zSl.addEventListener('input', () => setZoom(+zSl.value));
+zSl.addEventListener('pointerdown', () => { zDrag = true; }); addEventListener('pointerup', () => { zDrag = false; });
+$('zIn').addEventListener('click', () => setZoom(Math.round(zVal(camera.position.distanceTo(controls.target))) + 12));
+$('zOut').addEventListener('click', () => setZoom(Math.round(zVal(camera.position.distanceTo(controls.target))) - 12));
 function resetView(smooth) {
   const ty = 0; controls.target.set(0, ty, 0);
   const az = innerWidth < 640 ? -0.2 : -0.36, el = 0.1, d = home.dist * 0.98;
   const goal = new THREE.Vector3(Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
-  controls.minDistance = home.dist * 0.55; controls.maxDistance = home.dist * 1.5;
+  controls.minDistance = home.dist * 0.35; controls.maxDistance = home.dist * 1.5;
   if (!smooth) { camera.position.copy(goal); controls.update(); return; }
   const from = camera.position.clone(), t0 = performance.now();
   (function step(t) { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); camera.position.lerpVectors(from, goal, e); controls.update(); if (k < 1) requestAnimationFrame(step); })(t0);
@@ -243,6 +269,7 @@ glc.addEventListener('pointerleave', () => tip.classList.remove('on'));
 // physical keyboard on the page
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('.bar')) { if (e.key === 'Enter' || e.key === ' ') return; }
+  if (e.target.closest && e.target.closest('.zoom')) return;
   const n = BYKEY[e.key]; if (!n) return;
   e.preventDefault(); if (e.repeat) return;
   pressKey(n, true); tick(); sendToApp(KEYMAP[n][0]);
@@ -267,6 +294,7 @@ renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime();
   for (const k of Object.values(keys)) { k.z += (k.goal - k.z) * 0.45; k.mesh.position.z = k.z; }
   controls.update();
+  syncZoom();
   renderer.render(scene, camera); css.render(cssScene, camera);
 });
 }
