@@ -41,6 +41,11 @@ body.touch #css .screen{pointer-events:auto}
 .load.done{opacity:0}
 .tip{position:fixed;pointer-events:none;background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px;opacity:0;transform:translate(-50%,-140%);transition:opacity .12s;white-space:nowrap}
 .tip.on{opacity:1}
+body.clean .top,body.clean .bar,body.clean .zoom,body.clean .tip{display:none}
+.exitclean{position:fixed;right:16px;top:14px;z-index:9;display:none;font:inherit;font-weight:900;font-size:14px;color:var(--ink);background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;opacity:0;transition:opacity .25s}
+body.clean .exitclean{display:block}
+body.clean.peek .exitclean{opacity:1}
+body.clean:not(.peek){cursor:none}
 .zoom{position:fixed;right:max(14px,2vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--chip);border:2px solid var(--line);border-radius:22px;padding:8px 6px;box-shadow:0 6px 20px rgba(80,50,20,.14);z-index:5}
 .zoom button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-family:inherit;font-size:24px;font-weight:900;line-height:1;color:#4a3420;cursor:pointer;display:grid;place-items:center;padding:0}
 .zoom button:hover{background:rgba(116,181,28,.16)}
@@ -52,6 +57,7 @@ body.touch #css .screen{pointer-events:auto}
 <div class="top"><h1>Top Shelf</h1><span>Prototype simulator</span></div>
 <div class="load" id="load">Loading the device… 0%</div>
 <div class="tip" id="tip"></div>
+<button type="button" class="exitclean" id="exitClean">Show controls</button>
 <div class="zoom" role="group" aria-label="Zoom">
   <button type="button" id="zIn" aria-label="Zoom in">+</button>
   <input type="range" id="zSl" min="0" max="100" step="1" value="50" aria-label="Zoom level">
@@ -76,7 +82,12 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
     <button type="button" id="mTouch" aria-pressed="false">Tap screen</button>
   </span>
   <button type="button" class="btn" id="reset">Reset view</button>
-  <button type="button" class="btn sw" id="bgBtn" role="switch" aria-checked="true">Background <span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+  <span class="seg" role="group" aria-label="Scene">
+    <button type="button" data-scene="kitchen" aria-pressed="true">Kitchen</button>
+    <button type="button" data-scene="fridge" aria-pressed="false">On the fridge</button>
+    <button type="button" data-scene="white" aria-pressed="false">White</button>
+  </span>
+  <button type="button" class="btn" id="cleanBtn">Clean view</button>
   <span class="keys">Keyboard: <b>arrows</b> move · <b>Enter</b> select · <b>Esc</b> back · <b>Space</b> talk</span>
 </div>
 
@@ -86,6 +97,8 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 {
 const $ = id => document.getElementById(id);
 const glc = $('gl'), cssEl = $('css'), loadEl = $('load'), tip = $('tip');
@@ -119,6 +132,76 @@ const contact = (() => {
 scene.add(contact);
 const rim = new THREE.DirectionalLight(0xffe2b8, 0.7); rim.position.set(260, -60, 200); scene.add(rim);
 const back = new THREE.DirectionalLight(0xdfe8ff, 0.4); back.position.set(0, 120, -300); scene.add(back);
+
+// ---------- "On the fridge" scene: stainless door, handles, warm window light ----------
+const fridgeSet = new THREE.Group(); fridgeSet.visible = false; scene.add(fridgeSet);
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+function steelTexture() {
+  const W = 1024, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const base = g.createLinearGradient(0, 0, W, H); base.addColorStop(0, '#cfccc6'); base.addColorStop(0.55, '#b4b2ae'); base.addColorStop(1, '#9d9b98');
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { const x = rnd() * W, a = rnd() * 0.07; g.fillStyle = (rnd() < 0.5 ? 'rgba(255,255,255,' : 'rgba(60,62,66,') + a + ')'; g.fillRect(x, 0, 0.6 + rnd() * 1.4, H); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const steel = new THREE.MeshStandardMaterial({ map: steelTexture(), metalness: 0.55, roughness: 0.34, envMap: envTex, envMapIntensity: 0.55 });
+const chrome = new THREE.MeshStandardMaterial({ color: 0xf2f2f4, metalness: 0.85, roughness: 0.28, envMap: envTex, envMapIntensity: 1.8 });
+const gapMat = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.8 });
+function buildFridge(zBack) {
+  fridgeSet.clear();
+  const z = zBack - 0.4, R = 122, GAP = -132, TOP = 520, BOT = -560;
+  const right = new THREE.Mesh(new THREE.PlaneGeometry(R - GAP - 6, TOP - BOT), steel);
+  right.position.set((R + GAP + 6) / 2, (TOP + BOT) / 2, z); right.receiveShadow = true; fridgeSet.add(right);
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(700, TOP - BOT), steel);
+  left.position.set(GAP - 6 - 350, (TOP + BOT) / 2, z); left.receiveShadow = true; fridgeSet.add(left);
+  const gap = new THREE.Mesh(new THREE.PlaneGeometry(7, TOP - BOT), gapMat); gap.position.set(GAP, (TOP + BOT) / 2, z - 2); fridgeSet.add(gap);
+  // rounded door edge on the right, where the kitchen shows behind
+  const edge = new THREE.Mesh(new RoundedBoxGeometry(16, TOP - BOT, 40, 4, 7), steel); edge.position.set(R, (TOP + BOT) / 2, z - 20); edge.receiveShadow = true; fridgeSet.add(edge);
+  // a pair of bar handles either side of the seam
+  for (const x of [GAP - 34, GAP + 26]) {
+    const bar = new THREE.Mesh(new RoundedBoxGeometry(22, 430, 20, 4, 8), chrome); bar.position.set(x, -20, z + 34); bar.castShadow = true; fridgeSet.add(bar);
+    for (const y of [175, -215]) { const post = new THREE.Mesh(new RoundedBoxGeometry(16, 26, 30, 3, 5), chrome); post.position.set(x, y, z + 15); post.castShadow = true; fridgeSet.add(post); }
+  }
+}
+
+// window light: a spotlight projecting sunlit panes and a few plant leaves across the door and the device
+function goboTexture() {
+  const W = 512, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d');
+  g.fillStyle = '#3b342e'; g.fillRect(0, 0, W, W);
+  g.save(); g.filter = 'blur(7px)'; g.translate(W / 2, W / 2); g.rotate(-0.36); g.translate(-W / 2, -W / 2);
+  g.fillStyle = '#ffffff';
+  const pw = 96, ph = 120, gx = 16;
+  for (let cx = 0; cx < 4; cx++) for (let cy = 0; cy < 3; cy++) g.fillRect(40 + cx * (pw + gx), 50 + cy * (ph + gx), pw, ph);
+  g.restore();
+  g.save(); g.filter = 'blur(5px)'; g.fillStyle = '#4a4038';
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(30 + rnd() * 140, 40 + rnd() * 200, 14 + rnd() * 22, 6 + rnd() * 9, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const win = new THREE.SpotLight(0xffc98a, 0, 0, 0.42, 0.25, 0);
+win.map = goboTexture(); win.castShadow = false; win.shadow.mapSize.set(2048, 2048); win.shadow.bias = -0.0004; win.shadow.normalBias = 0.6; win.shadow.radius = 6;
+win.shadow.camera.near = 200; win.shadow.camera.far = 1800;
+win.position.set(-520, 470, 560); win.target.position.set(-10, 10, -24); scene.add(win, win.target);
+
+// ---------- scene modes ----------
+let sceneMode = 'kitchen';
+const SUN = { kitchen: { pos: [-90, 320, 150], tgt: [0, -71, -10], i: 0.35, c: 0xfff1dc }, fridge: { pos: [-260, 235, 280], tgt: [0, 0, -24], i: 0.0, c: 0xffcf8f } };
+function setScene(m) {
+  sceneMode = m;
+  document.body.classList.toggle('plain', m === 'white');
+  document.body.classList.toggle('onfridge', m === 'fridge');
+  const f = m === 'fridge', S = f ? SUN.fridge : SUN.kitchen;
+  fridgeSet.visible = f; floor.visible = !f; contact.visible = !f;
+  win.intensity = f ? 4.8 : 0;
+  if (win.castShadow !== f) { win.castShadow = f; sun.castShadow = !f; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+  sun.position.set(...S.pos); sun.target.position.set(...S.tgt); sun.intensity = S.i; sun.color.setHex(S.c);
+  Object.assign(sun.shadow.camera, f ? { left: -260, right: 260, top: 260, bottom: -260, near: 50, far: 900 } : { left: -160, right: 160, top: 160, bottom: -160, near: 50, far: 700 });
+  sun.shadow.camera.updateProjectionMatrix();
+  key.intensity = f ? 0.8 : 1.6; rim.intensity = f ? 0.3 : 0.7; key.color.setHex(f ? 0xfff0de : 0xffffff);
+  document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === m)));
+  resetView(true);
+}
 
 const C = (hex, o = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.62, metalness: 0, ...o });
 const MATS = {
@@ -178,9 +261,10 @@ zSl.addEventListener('pointerdown', () => { zDrag = true; }); addEventListener('
 $('zIn').addEventListener('click', () => setZoom(Math.round(zVal(camera.position.distanceTo(controls.target))) + 12));
 $('zOut').addEventListener('click', () => setZoom(Math.round(zVal(camera.position.distanceTo(controls.target))) - 12));
 function resetView(smooth) {
-  const ty = 0; controls.target.set(0, ty, 0);
-  const az = innerWidth < 640 ? -0.2 : -0.36, el = 0.1, d = home.dist * 0.98;
-  const goal = new THREE.Vector3(Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
+  const f = typeof sceneMode !== 'undefined' && sceneMode === 'fridge';
+  const ty = f ? 6 : 0, tx = f && innerWidth >= 640 ? -30 : 0; controls.target.set(tx, ty, 0);
+  const az = f ? (innerWidth < 640 ? -0.08 : -0.14) : (innerWidth < 640 ? -0.2 : -0.36), el = f ? 0.05 : 0.1, d = home.dist * (f ? (innerWidth < 640 ? 1.0 : 1.42) : 0.98);
+  const goal = new THREE.Vector3(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
   controls.minDistance = home.dist * 0.35; controls.maxDistance = home.dist * 1.5;
   if (!smooth) { camera.position.copy(goal); controls.update(); return; }
   const from = camera.position.clone(), t0 = performance.now();
@@ -204,6 +288,7 @@ fit(); resetView(false);
       if (KEYMAP[m.name]) { keys[m.name] = { mesh: m, z: 0, goal: 0 }; m.userData.key = m.name; }
     });
     device.add(obj); device.add(hole);
+    buildFridge(new THREE.Box3().setFromObject(obj).min.z);
     obj.traverse(m => { if (m.isMesh && m.visible) { shell.push(m); m.castShadow = true; } });
     loadEl.classList.add('done');
   } catch (e) { loadEl.textContent = 'The 3D model could not load. Refresh to try again.'; }
@@ -284,8 +369,13 @@ function setMode(touch) { glc.style.pointerEvents = ''; document.body.classList.
 ifr.addEventListener('load', () => setMode(document.body.classList.contains('touch')));
 mB.addEventListener('click', () => setMode(false)); mT.addEventListener('click', () => setMode(true));
 $('reset').addEventListener('click', () => resetView(true));
-const bgBtn = $('bgBtn');
-bgBtn.addEventListener('click', () => { const off = document.body.classList.toggle('plain'); bgBtn.setAttribute('aria-checked', String(!off)); });
+document.querySelectorAll('[data-scene]').forEach(b => b.addEventListener('click', () => setScene(b.dataset.scene)));
+// clean view for recording: hides every control; moving the mouse shows a small way back for a moment
+let peekT = 0;
+function peek() { if (!document.body.classList.contains('clean')) return; document.body.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => document.body.classList.remove('peek'), 1800); }
+$('cleanBtn').addEventListener('click', () => { document.body.classList.add('clean'); document.body.classList.remove('peek'); });
+$('exitClean').addEventListener('click', () => { document.body.classList.remove('clean', 'peek'); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') peek(); });
 
 // loop
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
